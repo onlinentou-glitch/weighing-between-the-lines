@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>權衡於界線之間：海域劃界互動學習</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 研究所課堂的推演桌，一步一步來，冷靜而清楚
+   IDEA: 一本可以動手的海圖練習簿：六個單元，最後一場談判
+   PICTURE: 大幅示意海圖，界線與海域隨操作即時改變
+   COLOUR and TYPE: 深藍海圖室為底，甲國藍、乙國橙、協議線珊瑚紅；Noto Sans TC
+   LAYOUT: 上方單元列，左海圖、右說明與任務；窄螢幕上下堆疊 */
+:root{color-scheme:dark;--bg:#071f2e;--panel:#0b2a3d;--line:#1c4862;--ink:#eaf4f8;--mute:#a3c1cf;--coral:#ff7a59;--A:#2f7fc0;--B:#e07a3f;--ok:#5fd3a3;--warn:#f2c14e;--sand:#e9c98b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.credit{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;padding:6px max(3vw,16px);font-size:12.5px;color:var(--mute);background:#04141f;border-bottom:1px solid var(--line)}
+.credit b{color:#2a0d04;background:var(--coral);padding:1px 8px;border-radius:6px}
+header{padding:14px max(3vw,16px) 10px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0;font-weight:900}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:6px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,16px) 10px;scrollbar-width:thin}
+nav button{flex:none;font-size:14px;padding:6px 12px}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);border-top:1px solid var(--line);background:var(--panel);min-height:calc(100vh - 150px)}
+#mapWrap{padding:14px;display:flex;flex-direction:column;gap:8px}
+#map{width:100%;aspect-ratio:3/2;display:block;border-radius:12px;touch-action:none;background:#d6ebf5}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+aside{padding:16px clamp(16px,2.2vw,28px) 40px;border-left:1px solid var(--line);overflow:auto;max-height:calc(100vh - 150px)}
+button{font:inherit;color:var(--ink);background:#123a52;border:1px solid var(--line);border-radius:10px;padding:8px 13px;min-height:44px;cursor:pointer}
+button:hover{background:#17496a}
+button[aria-pressed=true]{background:#e8f4f8;color:#06263a;border-color:#e8f4f8;font-weight:700}
+button.primary{background:var(--coral);border-color:var(--coral);color:#2a0d04;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.kicker{font-size:13px;color:var(--sand);margin:0}
+h2{font-size:22px;line-height:1.25;margin:2px 0 8px}
+h3{font-size:16px;margin:16px 0 6px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:#0f3550;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.task{border-color:var(--sand)}
+.task h3{margin:0 0 4px;color:var(--sand);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stat{display:grid;grid-template-columns:4.8em minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar{height:14px;border-radius:7px;overflow:hidden;display:flex;background:#1c4862}
+.bar span:first-child{background:var(--A)}.bar span:last-child{background:var(--B)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--coral);height:32px}
+input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:#0a2333;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea{min-height:56px;resize:vertical}
+.good{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.team{border-radius:12px;padding:10px 12px;font-size:14px}
+.team.A{background:rgba(47,127,192,.22);border:1px solid var(--A)}.team.B{background:rgba(224,122,63,.2);border:1px solid var(--B)}
+.team b{display:block;font-size:15px}
+.score{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.turn{font-weight:900;font-size:18px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:none}}
+@media(max-width:600px){.stat{grid-template-columns:4.2em minmax(0,1fr) 6.5em}}
+#panel a,#panel a:visited{color:#ffd27a;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+#panel a:hover{color:#fff}
+#panel a:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:3px}
+#tabs{display:block;padding:0 max(3vw,16px) 10px;overflow:visible}
+#tabs .cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#tabs .cats button{font-weight:700;font-size:15px;padding:6px 14px;background:transparent;border-color:#2b5d7c}
+#tabs .cats button[aria-pressed=true]{background:var(--sand);color:#2a1a04;border-color:var(--sand)}
+#tabs .cats small{font-weight:400;opacity:.75;margin-left:4px}
+#tabs .units{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:2px}
+#tabs .units button{flex:none;font-size:14px;padding:6px 12px}
+#tabs .units select{display:none;min-height:44px;font:inherit;font-size:15px;color:var(--ink);background:#123a52;border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:100%}
+@media (max-width:760px){#tabs .units button{display:none}#tabs .units select{display:block}}
+</style>
+</head>
+<body>
+<div class="credit"><span>國立臺灣海洋大學 海洋政策碩士學位學程／海洋法律研究所</span><span>海域劃界專題研究・授課教師 楊名豪 製作</span><span>版本 2026-12-06z</span><b>教學實踐研究計畫審查用版本</b><a id="fb" href="#" target="_blank" rel="noopener" style="display:none;margin-left:auto;color:#ffd27a">回饋這個單元</a></div>
+<header><h1>權衡於界線之間<small>海域劃界互動學習</small></h1></header>
+<nav id="tabs" aria-label="單元"></nav>
+<main>
+  <section id="mapWrap">
+    <canvas id="map" aria-label="示意海圖"></canvas>
+    <div class="legend" id="legend"></div>
+    <p class="mute" style="margin:0" id="mapNote">示意海圖，國名與地形皆為虛構。</p>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<script>
+{
+const W=900,H=600,S=5,NX=W/S+1,NY=H/S+1;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- geometry ---------- */
+function segNear(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx,y=a[1]+t*dy;return{d:Math.hypot(x-px,y-py),x,y}}
+function near(px,py,pl,closed){let m={d:Infinity};const n=pl.length;for(let i=0;i<n-(closed?0:1);i++){const r=segNear(px,py,pl[i],pl[(i+1)%n]);if(r.d<m.d)m=r}return m}
+const dist=(x,y,pl,c)=>near(x,y,pl,c).d;
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+const plLen=(pl,closed)=>{let s=0;const n=pl.length;for(let i=0;i<n-(closed?0:1);i++){const a=pl[i],b=pl[(i+1)%n];s+=Math.hypot(b[0]-a[0],b[1]-a[1])}return s};
+
+/* ---------- scenarios ---------- */
+function oppWide(gapNm){const s=1,xa=100,xb=Math.min(890,xa+gapNm/s);const wa=[[xa,0],[xa+10,150],[xa-5,300],[xa+8,450],[xa,600]],wb=wa.map(([x,y])=>[x-xa+xb,y]);
+  return{scale:s,landA:[[0,0],...wa,[0,600]],landB:[[900,0],...wb,[900,600]],coastA:wa,coastB:wb,relA:wa,relB:wb,labA:[50,300],labB:[Math.min(870,xb+40),300]}}
+const OPP_EQ={scale:.4,landA:[[0,0],[150,0],[170,200],[140,400],[165,600],[0,600]],landB:[[740,0],[900,0],[900,600],[730,600],[755,400],[720,200]],
+  coastA:[[150,0],[170,200],[140,400],[165,600]],coastB:[[740,0],[720,200],[755,400],[730,600]],labA:[60,300],labB:[840,300]};
+OPP_EQ.relA=OPP_EQ.coastA;OPP_EQ.relB=OPP_EQ.coastB;
+const ADJ_A={landA:[[0,0],[450,0],[450,70],[300,100],[150,90],[0,130]],coastA:[[0,130],[150,90],[300,100],[450,70]]};
+const ADJ_B={
+ straight:[[450,70],[650,80],[900,75]],
+ cape:[[450,70],[500,160],[560,250],[620,230],[700,140],[900,170]],
+ bay:[[450,70],[560,40],[700,25],[800,40],[900,60]]};
+function adj(v){const c=ADJ_B[v];return{scale:.4,...ADJ_A,landB:[[450,0],[900,0],...c.slice().reverse()],coastB:c,relA:ADJ_A.coastA,relB:c,labA:[170,40],labB:[720,30],fixed:[450,70]}}
+const ISL=[[282,288],[298,278],[316,286],[322,304],[310,320],[290,322],[278,308]];
+const ISLS={...OPP_EQ,isl:ISL,oil:{x:385,y:265,r:45},fish:{x:480,y:455,rx:95,ry:45}};
+
+/* ---------- Black Sea case (schematic, geography as of 2009) ---------- */
+const pj=([la,lo])=>[105+(lo-28.4)*132.58,(46.8-la)*187.5];
+const dms=(d,m,s)=>d+m/60+s/3600;
+const RO_C=[[45.22,29.75],[45.16,29.72],[45.05,29.67],[44.86,29.6],[44.75,29.2],[44.55,28.95],[44.35,28.75],[44.17,28.66],[43.95,28.62],[43.74,28.58]].map(pj);
+const UA_C=[[45.22,29.75],[45.33,29.78],[45.45,29.95],[45.75,30.15],[46.15,30.45],[46.48,30.74],[46.62,31.05],[46.58,31.45],[46.3,31.55],[46.1,31.9],[46.05,32.6],[45.75,32.75],[45.5,32.65],[45.35,32.5],[45.25,32.9],[45.2,33.35],[44.95,33.6],[44.6,33.4],[44.48,33.6],[44.43,34.0],[44.43,34.4]].map(pj);
+const BS_ISL_C=pj([45.255,30.204]);
+const BS={scale:.32,nameA:'羅馬尼亞',nameB:'烏克蘭',islName:'',
+  landA:[[0,RO_C[0][1]],...RO_C,[0,RO_C.at(-1)[1]]],
+  landB:[[0,0],[900,0],[900,UA_C.at(-1)[1]],...UA_C.slice().reverse(),[0,UA_C[0][1]]],
+  landC:[[0,RO_C.at(-1)[1]],RO_C.at(-1),pj([43.6,28.62]),[0,600]],
+  coastA:RO_C,coastB:UA_C,relA:RO_C,relB:UA_C,labA:[70,430],labB:[640,70],
+  isl:[0,1,2,3,4,5,6,7].map(i=>[BS_ISL_C[0]+5*Math.cos(i*Math.PI/4),BS_ISL_C[1]+5*Math.sin(i*Math.PI/4)])};
+const BS_TS=12/BS.scale;
+const BS_PTS=[[dms(45,3,18.5),dms(30,9,24.6)],[dms(44,46,38.7),dms(30,58,37.3)],[dms(44,44,13.4),dms(31,10,27.7)],[dms(44,2,53.0),dms(31,24,35.0)]].map(pj);
+const BS_AZ=dms(185,23,54.5)*Math.PI/180;
+const BS_END=(()=>{const[x,y]=BS_PTS[3],dy=600-y;return[x+dy*Math.sin(BS_AZ)/(-Math.cos(BS_AZ)),600]})();
+const BS_COURT=[...BS_PTS,BS_END];
+const BS_BASE=[[44.86,29.6],[45.16,29.72],[45.33,29.78],[45.35,32.5],[44.6,33.4]].map(pj);
+const BS_CIRC=[
+ ['coast','兩國海岸長度懸殊','法院認為，海岸長度在畫等距線時不起作用；只有非常顯著的差距才可能構成相關情況。烏克蘭主張其海岸長度是羅馬尼亞的四倍以上，法院認為本案不構成需要調整的情況（第158–168段）。'],
+ ['enclosed','黑海是封閉海，區域內已有其他劃界','法院檢視後，認為不需要因此調整暫定等距線（第169–178段）。'],
+ ['island','蛇島的存在','法院認為蛇島不能視為烏克蘭海岸形狀的一部分，也不需要決定它屬於第121條第2項或第3項；它可能產生的權利，已被烏克蘭本土海岸產生的權利涵蓋。因此除了 12 浬領海的弧線之外，蛇島對劃界沒有影響（第149、179–188段）。'],
+ ['conduct','當事國的行為（油氣許可、漁業活動、海軍巡邏）','法院認為這些行為在本案沒有特別的作用；資源因素須審慎看待，也沒有證據顯示界線會對漁業造成災難性影響（第189–198段）。'],
+ ['cutoff','截斷效應','兩國都主張對方的線截斷了自己的權利。法院認為兩國主張的線都大幅縮減了對方的權利，而法院的線讓相鄰海岸以合理、相互平衡的方式產生效果（第199–201段）。'],
+ ['security','國家安全考量','法院認為正當的安全關切可能影響最後的界線，但暫定等距線已充分尊重雙方正當的安全利益（第202–204段）。']];
+function bsDraw(o){const[cx,cy]=BS_ISL_C;
+  if(o.court){const a0=Math.atan2(BS_PTS[0][1]-cy,BS_PTS[0][0]-cx);ctx.beginPath();ctx.arc(cx,cy,BS_TS,a0,a0+1.6);ctx.strokeStyle='#1b2a35';ctx.lineWidth=3.5;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+    const a1=a0+1.6;text('P1（示意）',cx+BS_TS*Math.cos(a1)-30,cy+BS_TS*Math.sin(a1)-12,12,'#1b2a35','rgba(255,255,255,.85)');
+    pline(BS_COURT,'#1b2a35',3.5);BS_PTS.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text('P'+(i+2),x+22,y-10,12,'#1b2a35','rgba(255,255,255,.85)')})}
+  if(o.base)BS_BASE.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle='#c2185b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()});
+  ctx.beginPath();ctx.arc(cx,cy,BS_TS,0,7);ctx.strokeStyle='rgba(106,58,20,.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+  text('蛇島',cx+26,cy-16,13,'#6a3a14','rgba(255,255,255,.85)');text('保加利亞',60,585,13,'#3a3a3a')}
+
+/* ---------- North Sea case (schematic coasts; 1971 treaty points from treaty texts) ---------- */
+const pn=([la,lo])=>[(lo+2.5)*68.9,(57.3-la)*120];
+const NS={COL:['rgba(154,143,192,.35)','rgba(47,127,192,.32)','rgba(224,122,63,.45)','rgba(95,174,122,.35)'],NAMES:['英國','荷蘭','德國','丹麥']};
+NS.UK_C=[[57.3,-1.9],[56.9,-2.2],[56.5,-2.55],[56.0,-2.5],[55.6,-1.65],[55.0,-1.4],[54.6,-1.1],[54.2,-0.3],[53.65,0.15],[53.4,0.3],[53.1,0.35],[52.95,1.0],[52.75,1.6],[52.5,1.75],[52.3,1.68]].map(pn);
+NS.NL_C=[[52.3,4.5],[52.5,4.6],[52.95,4.72],[53.2,4.85],[53.4,5.4],[53.48,6.1],[53.48,6.7],[53.42,7.0]].map(pn);
+NS.DE_C=[[53.42,7.0],[53.7,7.2],[53.75,7.9],[53.85,8.3],[53.95,8.6],[54.3,8.65],[54.5,8.6],[54.75,8.3],[55.05,8.38]].map(pn);
+NS.DK_C=[[55.05,8.38],[55.3,8.55],[55.5,8.15],[55.8,8.1],[56.2,8.1],[56.6,8.15],[57.0,8.6],[57.3,9.6]].map(pn);
+NS.bNL=NS.DE_C[0];NS.bDK=NS.DE_C.at(-1);
+const RE=920,BT=620;
+NS.LAND=[[[-20,-20],[NS.UK_C[0][0],-20],...NS.UK_C,[NS.UK_C.at(-1)[0],BT],[-20,BT]],[[NS.NL_C[0][0],BT],...NS.NL_C,[NS.bNL[0],BT]],[...NS.DE_C,[RE,NS.bDK[1]],[RE,BT],[NS.bNL[0],BT]],[...NS.DK_C,[NS.DK_C.at(-1)[0],-20],[RE,-20],[RE,NS.bDK[1]]]];
+NS.COAST=[NS.UK_C,NS.NL_C,NS.DE_C,NS.DK_C];
+const dm=(d,m,s)=>d+m/60+s/3600;
+NS.E=[[dm(54,11,12),6],[dm(54,37,12),5],[55,5],[dm(55,20,0),dm(4,20,0)],[dm(55,45,54),dm(3,22,13)]].map(pn);
+NS.S=[[dm(55,10,3.4),dm(7,33,9.6)],[dm(55,30,40.3),5.75],[55.25,dm(5,24,12)],[55.25,dm(5,9,0)],[dm(55,24,15),4.75],[dm(55,46,21.8),4.25],[dm(55,55,9.4),dm(3,21,0)]].map(pn);
+NS.P71=[NS.bNL,...NS.E,...NS.S.slice().reverse(),NS.bDK,...NS.DE_C.slice().reverse()];
+function nsPre(){const n=NX*NY;NS.own=new Int8Array(n);let best=-1;
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=i*S,y=j*S;
+    if(NS.LAND.some(p=>inPoly(x,y,p))){NS.own[k]=-1;continue}
+    let o=0,m=Infinity;NS.COAST.forEach((c,ci)=>{const d=dist(x,y,c);if(d<m){m=d;o=ci}});NS.own[k]=o;
+    if(o===2&&m>best){best=m;NS.apex=[x,y]}}
+  NS.pre=true}
+function nsDraw(o){
+  if(o.eq)cells(k=>NS.own[k]<0?null:NS.COL[NS.own[k]]);
+  if(o.p71){poly(NS.P71,'rgba(224,122,63,.45)',null);pline([NS.bNL,NS.E[0]],'#1b2a35',2,[5,5]);pline(NS.E,'#1b2a35',3);pline([NS.E.at(-1),NS.S.at(-1)],'#1b2a35',3);pline(NS.S,'#1b2a35',3);pline([NS.S[0],NS.bDK],'#1b2a35',2,[5,5]);
+    [...NS.E.map((p,i)=>[p,'E'+(i+4)]),...NS.S.map((p,i)=>[p,'S'+(i+1)])].forEach(([[x,y],t])=>{ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle='#1b2a35';ctx.fill()});
+    text('E8',NS.E.at(-1)[0]-18,NS.E.at(-1)[1]+14,12,'#1b2a35','rgba(255,255,255,.85)');text('S7',NS.S.at(-1)[0]-18,NS.S.at(-1)[1]-14,12,'#1b2a35','rgba(255,255,255,.85)')}
+  if(o.stu){poly(o.stu,'rgba(255,122,89,.18)',null);pline([NS.bNL,...o.stu.slice(1,4),NS.bDK],'#ff7a59',3.5,[10,6])}
+  const LC=['#cfc9e0','#c9d7b4','#ecd6a8','#d7e6cf'];NS.LAND.forEach((p,i)=>poly(p,LC[i],'#6b6b6b',1.2));NS.COAST.forEach(c=>pline(c,'#4a4a4a',2.5));
+  if(o.handles)o.handles.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()});
+  text('英國',70,260,20,'#3d3466');text('荷蘭',560,560,20,'#1f3d57');text('德國',800,470,20,'#6a3a14');text('丹麥',830,150,20,'#2d5a3a');text('北海',330,330,18,'rgba(27,42,53,.55)')}
+
+
+/* ---------- Bangladesh/Myanmar case (schematic coasts; points from ITLOS operative clauses) ---------- */
+const pb=([la,lo])=>[(lo-84.5)*75.2,(23-la)*80];
+const BB_BD=[[21.65,89.1],[21.75,89.6],[21.85,90.1],[22.05,90.6],[22.4,90.95],[22.3,91.35],[22.35,91.75],[21.85,91.85],[21.45,91.97],[21.1,92.12],[20.85,92.27],[20.71,92.37]].map(pb);
+const BB_MM=[[20.71,92.37],[20.4,92.7],[20.15,92.9],[19.7,93.2],[19.3,93.55],[18.8,93.75],[18.3,94.1],[17.6,94.4],[17.0,94.45],[16.4,94.35],[16.03,94.2],[15.85,94.45],[15.6,94.9]].map(pb);
+const BB_IN=[[21.65,89.1],[21.6,88.6],[21.65,88.1],[21.75,87.8],[21.45,87.2],[20.75,86.9],[20.3,86.7],[19.8,85.8],[19.3,85.1],[18.6,84.3]].map(pb);
+const BB_INL=[[21.2,92.6],[22.5,92.7],[23.4,92.7]].map(pb);
+const BB_PT={P1:[20,42,15.8,92,22,7.2],P2:[20,40,45.0,92,20,29.0],P8:[20,22,46.1,92,24,9.1],P9:[20,26,39.2,92,9,50.7],P10:[20,13,6.3,92,0,7.6],P11:[20,3,32.0,91,50,31.8]};
+for(const k in BB_PT){const a=BB_PT[k];BB_PT[k]=pb([a[0]+a[1]/60+a[2]/3600,a[3]+a[4]/60+a[5]/3600])}
+const BB_TS=12/.75;
+const BB_ISLC=(()=>{const a=BB_PT.P8,b=BB_PT.P9,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=Math.sqrt(BB_TS*BB_TS-(L/2)**2);return[mx-dy/L*h,my+dx/L*h].map((v,i)=>v)})();
+(()=>{const a=BB_PT.P8,b=BB_PT.P9,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=Math.sqrt(BB_TS*BB_TS-(L/2)**2),c1=[mx+dy/L*h,my-dx/L*h],c2=[mx-dy/L*h,my+dx/L*h];const c=c1[1]<c2[1]?c1:c2;BB_ISLC[0]=c[0];BB_ISLC[1]=c[1]})();
+const BB_AZ=215*Math.PI/180,BB_DIR=[Math.sin(BB_AZ),-Math.cos(BB_AZ)];
+const BB_END=[BB_PT.P11[0]+BB_DIR[0]*(620-BB_PT.P11[1])/BB_DIR[1],620];
+const BB_COURT=[BB_PT.P9,BB_PT.P10,BB_PT.P11,BB_END];
+const BB={scale:.75,nameA:'孟加拉',nameB:'緬甸',islName:'',
+  landA:[[BB_BD[0][0],-20],...BB_BD,...BB_INL],
+  landB:[...BB_MM,[BB_MM.at(-1)[0],620],[920,620],[920,-20],...BB_INL.slice().reverse()],
+  landC:[[-20,-20],[BB_BD[0][0],-20],...BB_IN,[-20,BB_IN.at(-1)[1]]],
+  coastA:BB_BD,coastB:BB_MM,relA:BB_BD,relB:BB_MM,labA:[470,40],labB:[800,330],
+  isl:[0,1,2,3,4,5,6,7].map(i=>[BB_ISLC[0]+4*Math.cos(i*Math.PI/4),BB_ISLC[1]+4*Math.sin(i*Math.PI/4)])};
+let BB_DIN=null;
+function bbDraw(o){const[cx,cy]=BB_ISLC;
+  if(o.india)cells(k=>BB_DIN&&BB_DIN[k]?'rgba(150,150,150,.35)':null);
+  if(o.grey){let gx=0,gy=0,gn=0;cells(k=>{if(pre.land[k])return null;const x=(k%NX)*S,y=Math.floor(k/NX)*S;if(y<BB_PT.P11[1]||x>=xAt(BB_COURT,y))return null;const on=pre.dA[k]*BB.scale>200&&pre.dB[k]*BB.scale<=200;if(on){gx+=x;gy+=y;gn++}return on?'rgba(140,80,190,.75)':null});if(gn)text('灰色區域',gx/gn-60,gy/gn+16,12,'#5a2d82','rgba(255,255,255,.9)')}
+  if(false)cells(k=>{if(pre.land[k])return null;const x=(k%NX)*S,y=Math.floor(k/NX)*S;if(y<BB_PT.P11[1]||x>=xAt(BB_COURT,y))return null;return pre.dA[k]*BB.scale>200&&pre.dB[k]*BB.scale<=200?'rgba(140,80,190,.7)':null});
+  ctx.beginPath();ctx.arc(cx,cy,BB_TS,0,7);ctx.strokeStyle='rgba(31,61,87,.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+  if(o.court){const P=BB_PT;pline([P.P1,P.P2],'#1b2a35',3);pline([P.P2,P.P8],'#1b2a35',3,[3,4]);
+    const a8=Math.atan2(P.P8[1]-cy,P.P8[0]-cx),a9=Math.atan2(P.P9[1]-cy,P.P9[0]-cx);ctx.beginPath();ctx.arc(cx,cy,BB_TS,a8,a9);ctx.strokeStyle='#1b2a35';ctx.lineWidth=3;ctx.stroke();
+    pline(BB_COURT,'#1b2a35',3.5);[['P1',P.P1,22,-4],['P8',P.P8,20,6],['P9',P.P9,-20,-6],['P10',P.P10,24,4],['P11',P.P11,-26,0]].forEach(([t,[x,y],dx,dy])=>{ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text(t,x+dx,y+dy,11,'#1b2a35','rgba(255,255,255,.85)')});
+    let t=0;for(;t<800;t+=2){const x=P.P11[0]+BB_DIR[0]*t,y=P.P11[1]+BB_DIR[1]*t;if(dist(x,y,BB_BD)*BB.scale>=200){ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#1b2a35';ctx.lineWidth=2;ctx.stroke();text('距孟加拉 200 浬',x-66,y-16,12,'#1b2a35','rgba(255,255,255,.85)');break}}
+    text('215°',P.P11[0]-40,P.P11[1]+40,12,'#1b2a35','rgba(255,255,255,.85)')}
+  text('聖馬丁島',cx-6,cy-30,12,'#1f3d57','rgba(255,255,255,.85)');text('印度（第三國）',80,40,13,'#3a3a3a');text('孟加拉灣',300,420,18,'rgba(27,42,53,.5)')}
+
+
+/* ---------- Baselines unit (fictional fjord coast) ---------- */
+const BL_C=[[-20,225],[20,232],[45,150],[58,138],[70,150],[72,205],[120,222],[150,170],[165,110],[180,112],[178,170],[200,232],[250,238],[272,180],[288,170],[296,240],[340,252],[360,205],[374,140],[388,146],[384,215],[402,262],[450,262],[470,215],[486,220],[490,268],[540,272],[562,230],[576,226],[580,276],[630,280],[680,284]];
+const BL_IN=[[680,284],[740,282],[800,272],[860,262],[920,258]];
+const BL_SK=[[95,252],[205,262],[262,268],[330,284],[420,296],[470,290],[530,304],[618,292]];
+const BL_SKP=BL_SK.map(([x,y])=>[0,1,2,3,4,5].map(i=>[x+7*Math.cos(i*Math.PI/3),y+6*Math.sin(i*Math.PI/3)]));
+const BL={scale:.25,nameA:'甲國',nameB:'乙國',landA:[[-20,-20],...BL_C,[680,-20]],landB:[[680,-20],...BL_IN,[920,-20]],coastA:BL_C,coastB:BL_IN,relA:BL_C,relB:BL_IN,labA:[300,60],labB:[800,150]};
+const BL_CAND=[[20,232,'岬角'],...BL_SK.map(([x,y])=>[x,y+6,'外緣島礁']),[120,222,'岬角'],[250,238,'岬角'],[340,252,'岬角'],[450,262,'岬角'],[540,272,'岬角'],[680,284,'陸地邊界終點']].map(([x,y,t])=>({x,y,t}));
+const BL_PRESET=[0,1,2,3,4,5,6,7,8,14];
+const BL_TS=12/BL.scale;
+let BL_D0=null,BL_LAND=null;
+function blPre(){const n=NX*NY;BL_D0=new Float32Array(n);BL_LAND=new Uint8Array(n);
+  for(let k=0;k<n;k++){const x=(k%NX)*S,y=Math.floor(k/NX)*S;let d=dist(x,y,BL_C);BL_SKP.forEach(p=>{d=Math.min(d,dist(x,y,p,true))});BL_D0[k]=d;
+    BL_LAND[k]=pre.land[k]||BL_SKP.some(p=>inPoly(x,y,p))?1:0}}
+function blLine(sel){return[...sel].sort((a,b)=>BL_CAND[a].x-BL_CAND[b].x).map(i=>[BL_CAND[i].x,BL_CAND[i].y])}
+function blYAt(L,x){for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(x>=a[0]&&x<=b[0])return a[1]+(x-a[0])/(b[0]-a[0]||1)*(b[1]-a[1])}return null}
+function blField(L){const n=NX*NY,d=new Float32Array(n),iw=new Uint8Array(n);
+  for(let k=0;k<n;k++){if(BL_LAND[k]||pre.dB[k]<BL_D0[k]){d[k]=NaN;continue}const x=(k%NX)*S,y=Math.floor(k/NX)*S;let v=BL_D0[k];
+    if(L.length>1){v=Math.min(v,dist(x,y,L));const yb=blYAt(L,x);if(yb!==null&&y<yb)iw[k]=1}d[k]=v}
+  return{d,iw}}
+const BL_GEN=Math.atan2(284-232,680-20);
+function blCheck(L){return L.slice(0,-1).map((a,i)=>{const b=L[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1])*BL.scale,ang=Math.abs(Math.atan2(b[1]-a[1],b[0]-a[0])-BL_GEN)*180/Math.PI;return{a,b,len,ang,bad:ang>25}})}
+function blArea(f){let iw=0,ts=0;for(let k=0;k<f.d.length;k++){if(BL_LAND[k]||Number.isNaN(f.d[k]))continue;if(f.iw[k])iw++;else if(f.d[k]<=BL_TS)ts++}const c=(S*BL.scale)**2;return{iw:Math.round(iw*c),ts:Math.round(ts*c)}}
+
+
+/* ---------- Entitlements unit ---------- */
+const EN_S=.6;
+function enScen(gapNm){const xa=60,xb=xa+gapNm/EN_S,wa=[[xa,0],[xa+6,200],[xa-4,400],[xa,600]],wb=wa.map(([x,y])=>[x-xa+xb,y]);
+  return{scale:EN_S,landA:[[-20,0],...wa,[-20,600]],landB:[[920,0],...wb,[920,600]],coastA:wa,coastB:wb,relA:wa,relB:wb,labA:[30,300],labB:[Math.min(880,xb+30),300]}}
+const plm=([la,lo])=>[(lo-10.5)*90.4,(37.4-la)*109];
+const LM_MT=[[36.08,14.2],[36.05,14.35],[35.95,14.45],[35.82,14.57],[35.8,14.4],[35.9,14.33],[35.97,14.32],[36.05,14.18]].map(plm);
+const LM_LY=[[33.17,11.55],[33.0,12.2],[32.9,13.2],[32.8,13.8],[32.65,14.26],[32.5,14.7],[32.38,15.1],[32.2,15.3],[31.6,15.6]].map(plm);
+const LM_SI=[[37.7,12.3],[37.6,12.45],[37.55,12.7],[37.3,13.4],[37.1,13.9],[37.0,14.3],[36.78,14.6],[36.68,15.1],[37.0,15.3],[37.7,15.4]].map(plm);
+const LM_TN=[[37.7,10.3],[37.3,10.9],[36.5,11.0],[35.8,10.9],[35.2,11.1],[34.6,10.6],[34.0,10.2],[33.6,10.9],[33.4,11.2],[33.17,11.55]].map(plm);
+const LM_X1=plm([0,13+50/60])[0],LM_X2=plm([0,15+10/60])[0],LM_DEG=109;
+const LM={scale:.55,nameA:'馬爾他',nameB:'利比亞',islName:'',
+  landA:LM_MT,landB:[...LM_LY,[plm([31.6,15.6])[0],620],[-20,620],[-20,LM_LY[0][1]]],
+  landC:[[-20,-20],...LM_TN,[-20,LM_LY[0][1]]],
+  coastA:[...LM_MT,LM_MT[0]],coastB:LM_LY,relA:LM_MT,relB:LM_LY,labA:[plm([0,14.4])[0]+70,plm([35.95,0])[1]],labB:[330,560]};
+
+
+/* ---------- Nicaragua v. Colombia 2012 (schematic) ---------- */
+const pc=([la,lo])=>[(85.5-lo)*87.2,(16.6-la)*89.5];
+const NC_CO=[[15.9,84.5],[15.3,83.8],[15.0,83.15],[14.6,83.25],[14.0,83.38],[13.5,83.5],[13.0,83.55],[12.5,83.65],[12.0,83.72],[11.5,83.75],[11.0,83.7],[10.9,83.68],[10.5,83.4],[10.0,83.0]].map(pc);
+const NC_NI=[[12.17,83.05],[14.38,82.78],[14.82,82.65]].map(pc);
+const NC_F={sa:['聖安德烈斯',[12.55,81.72],5],pr:['普羅維登西亞',[13.36,81.37],4],al:['阿爾布克爾克',[12.17,81.85],2.5],es:['東南東礁',[12.40,81.47],2.5],ro:['朗卡多',[13.57,80.07],2.5],se:['塞拉納',[14.28,80.37],2.5],qs:['基塔蘇埃尼奧（QS 32）',[14.45,81.13],2],sn:['塞拉尼亞',[15.83,79.85],2.5],bn:['新浦礁',[15.88,78.65],2.5]};
+for(const k in NC_F)NC_F[k][1]=pc(NC_F[k][1]);
+const NC_MAIN=['sa','pr','al','es','ro'],NC_SMALL=['qs','se'];
+const NC_LATN=pc([15.2,0])[1],NC_LATS=pc([11.0,0])[1];
+const NC_BAND=[pc([13.36+0.2,0])[1],pc([12.17-0.2,0])[1]];
+const NC={scale:60/89.5,nameA:'尼加拉瓜',nameB:'哥倫比亞',islName:'',
+  landA:[[-20,NC_CO[0][1]],...NC_CO,[-20,620]],landB:[[2000,2000],[2001,2000],[2001,2001]],
+  coastA:NC_CO,coastB:[[2000,2000],[2001,2001]],relA:NC_CO,relB:[[2000,2000],[2001,2001]],labA:[80,300],labB:[-99,-99]};
+let NC_P=null;
+function ncPre(){const n=NX*NY;NC_P={dN:new Float32Array(n),d:{},ok:new Uint8Array(n)};for(const f in NC_F)NC_P.d[f]=new Float32Array(n);
+  for(let k=0;k<n;k++){const x=(k%NX)*S,y=Math.floor(k/NX)*S;let d=dist(x,y,NC_CO);NC_NI.forEach(([a,b])=>{d=Math.min(d,Math.hypot(x-a,y-b))});NC_P.dN[k]=d;
+    for(const f in NC_F){const[,[a,b],r]=NC_F[f];NC_P.d[f][k]=Math.max(0,Math.hypot(x-a,y-b)-r)}
+    NC_P.ok[k]=!pre.land[k]&&d*NC.scale<=200&&y>=NC_LATN&&y<=NC_LATS?1:0}}
+const NC_TS=12/NC.scale;
+function ncField(main,small,court){return fill(k=>{if(!NC_P.ok[k])return NaN;const y=Math.floor(k/NX)*S;
+  let circ=Infinity;[...NC_MAIN,...NC_SMALL].forEach(f=>{circ=Math.min(circ,NC_P.d[f][k])});
+  if(circ<=NC_TS)return 1;
+  if(court){const dc=Math.min(...NC_MAIN.map(f=>NC_P.d[f][k]));return y>=NC_BAND[0]&&y<=NC_BAND[1]&&NC_P.dN[k]-3*dc>0?1:-1}
+  let dc=Infinity;if(main!=='enclave')NC_MAIN.forEach(f=>{dc=Math.min(dc,NC_P.d[f][k])});if(small==='full')NC_SMALL.forEach(f=>{dc=Math.min(dc,NC_P.d[f][k])});
+  if(dc===Infinity)return -1;return NC_P.dN[k]-(main==='weighted'?3:1)*dc})}
+function ncDraw(o){
+  cells(k=>{const x=(k%NX)*S,y=Math.floor(k/NX)*S;return !pre.land[k]&&!NC_P.ok[k]&&NC_P.dN[k]*NC.scale<=200?'rgba(150,150,150,.25)':null});
+  contour(fill(k=>NC_P.dN[k]*NC.scale-200),'#2f5f8a',1.5,[6,5]);
+  poly([[NC_CO[0][0],NC_CO[0][1]],...NC_CO.slice(0,3)].concat([[-20,NC_CO[2][1]],[-20,-20],[NC_CO[0][0],-20]]),'#b9bec2','#7a7f83',1.2);
+  poly([...NC_CO.slice(10),[NC_CO.at(-1)[0],620],[-20,620],[-20,NC_CO[10][1]]],'#b9bec2','#7a7f83',1.2);
+  NC_NI.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fillStyle='#c9d7b4';ctx.fill();ctx.strokeStyle='#55654a';ctx.lineWidth=1.2;ctx.stroke()});
+  for(const f in NC_F){const[name,[x,y],r]=NC_F[f];ctx.beginPath();ctx.arc(x,y,Math.max(r,3),0,7);ctx.fillStyle='#ecd6a8';ctx.fill();ctx.strokeStyle='#7a6440';ctx.lineWidth=1.5;ctx.stroke();
+    if(o.labels!==false)text(name,x+(f==='al'?-50:f==='es'?44:f==='qs'?-10:30),y+(f==='qs'?-16:f==='al'?10:-12),11,'#6a3a14','rgba(255,255,255,.82)')}
+  text('宏都拉斯',60,40,13,'#3a3a3a');text('哥斯大黎加',60,585,13,'#3a3a3a');
+  const x200=(()=>{const j=Math.round(pc([11.3,0])[1]/S);for(let i=0;i<NX;i++){if(NC_P.dN[j*NX+i]*NC.scale>200)return i*S}return 600})();
+  text('距尼加拉瓜 200 浬',x200+60,pc([11.3,0])[1],11,'#1f3d57','rgba(255,255,255,.85)');
+  text('哥倫比亞本土在東方，圖外',760,520,12,'#3a3a3a','rgba(255,255,255,.7)')}
+
+
+/* ---------- Peru v. Chile 2014 (schematic) ---------- */
+const pp=([la,lo])=>[(lo+78.5)*75.6,(-15-la)*80];
+const PC_PE=[[-15.0,-75.2],[-15.5,-74.7],[-15.85,-74.25],[-16.2,-73.6],[-16.6,-72.7],[-17.0,-72.0],[-17.3,-71.6],[-17.64,-71.34],[-18.0,-70.9],[-18.35,-70.38]].map(pp);
+const PC_CL=[[-18.35,-70.38],[-18.48,-70.32],[-19.0,-70.28],[-19.6,-70.2],[-20.2,-70.15],[-21.0,-70.15],[-21.5,-70.07],[-22.1,-70.2],[-22.6,-70.25],[-23.2,-70.45]].map(pp);
+const PC_S=PC_PE.at(-1),PC_SC=.75,PC_NM=1/PC_SC;
+const PC={scale:PC_SC,nameA:'秘魯',nameB:'智利',islName:'',
+  landA:[[PC_PE[0][0],-20],...PC_PE,[920,PC_S[1]],[920,-20]],landB:[...PC_CL,[PC_CL.at(-1)[0],620],[920,620],[920,PC_S[1]]],
+  coastA:PC_PE,coastB:PC_CL,relA:PC_PE,relB:PC_CL,labA:[700,120],labB:[760,420]};
+let PC_B=null,PC_C=null;
+function pcPts(){const s=PC_SC;let B=null,C=null;
+  for(let y=PC_S[1];y<600&&!C;y+=1){let x0=null;for(let x=PC_S[0];x>0;x-=1){if(dist(x,y,PC_CL)*s>=200){x0=x;break}}if(x0===null)continue;
+    const g=dist(x0,y,PC_PE)-dist(x0,y,PC_CL);if(!B&&g>=0)B=[x0,y];if(B&&!C&&dist(x0,y,PC_PE)*s>=200)C=[x0,y]}
+  PC_B=B;PC_C=C||[B[0],B[1]+30]}
+const pcA=L=>[PC_S[0]-L*PC_NM,PC_S[1]];
+function pcField(L){const A=pcA(L),B=PC_B,parOnly=A[0]<=B[0];
+  return fill(k=>{const x=(k%NX)*S,y=Math.floor(k/NX)*S,a=pre.dA[k]*PC_SC,b=pre.dB[k]*PC_SC;if(a>200&&b>200)return NaN;
+    let chileSide;if(parOnly||x>=A[0])chileSide=y>PC_S[1];else{const dx=B[0]-A[0],dy=B[1]-A[1];chileSide=dx*(y-A[1])-dy*(x-A[0])<0}
+    if(chileSide&&b<=200)return 1;if(a<=200)return -1;return NaN})}
+function pcDraw(o){const s=PC_SC;
+  contour(fill(k=>pre.dA[k]*s-200),'#2f5f8a',1.5,[6,5]);contour(fill(k=>pre.dB[k]*s-200),'#a85a2a',1.5,[6,5]);
+  pline([[PC_S[0],PC_S[1]],[PC_S[0]-230*PC_NM,PC_S[1]]],'rgba(27,42,53,.35)',1,[2,4]);
+  if(o.court){const A=pcA(80);[['起點',PC_S,40,-16],['A（80 浬）',A,0,-18],['B',PC_B,-22,-12],['C',PC_C,-22,16]].forEach(([t,[x,y],dx,dy])=>{ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text(t,x+dx,y+dy,12,'#1b2a35','rgba(255,255,255,.85)')})}
+  [['伊洛（Ilo）',[-17.64,-71.34],-40,-6],['阿里卡（Arica）',[-18.48,-70.32],60,10]].forEach(([t,p,dx,dy])=>{const[x,y]=pp(p);ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fillStyle='#333';ctx.fill();text(t,x+dx,y+dy,11,'#333','rgba(255,255,255,.8)')});
+  text('界碑一號的緯線',PC_S[0]-300,PC_S[1]-12,11,'#1b2a35','rgba(255,255,255,.8)');text('太平洋',200,450,18,'rgba(27,42,53,.5)')}
+
+
+/* ---------- Guyana v. Suriname 2007 (schematic) ---------- */
+const pg=([la,lo])=>[(59.6-lo)*129,(10.0-la)*130];
+const gdm=(d,m,s)=>d+m/60+(s||0)/3600;
+const GS_GY=[[8.4,59.6],[7.8,58.8],[7.2,58.45],[6.8,58.15],[6.5,57.6],[6.2,57.25],[5.98,57.15]].map(pg);
+const GS_SR=[[5.98,57.15],[5.95,56.5],[5.9,55.9],[5.85,55.2],[5.82,54.6],[5.75,54.0]].map(pg);
+const GS_FG=[[5.75,54.0],[5.8,53.6],[5.95,53.0],[6.0,52.5]].map(pg);
+const GS_S=GS_GY.at(-1),GS_SC=60/130;
+const GS_P2=pg([gdm(6,8,19.77),gdm(57,7,20.01)]),GS_P3=pg([gdm(6,13.47/1),gdm(56,59.87/1)].map((v,i)=>v)),GS_P19=pg([9+20.66/60,55+45.42/60]);
+const GS_AZ=(23+57/60+10/3600)*Math.PI/180,GS_TOP=[GS_P19[0]+Math.sin(GS_AZ)*GS_P19[1]/Math.cos(GS_AZ),0];
+const GS_AWARD=[GS_TOP,GS_P19,GS_P3,GS_P2,GS_S];
+const gsRay=az=>{const a=az*Math.PI/180;return[GS_S,[GS_S[0]+Math.sin(a)*900,GS_S[1]-Math.cos(a)*900]]};
+const GS_RIG=pg([7.2,56.75]);
+const GS={scale:GS_SC,nameA:'蓋亞那',nameB:'蘇利南',islName:'',
+  landA:[[-20,GS_GY[0][1]],...GS_GY,[GS_S[0],620],[-20,620]],landB:[...GS_SR,[GS_SR.at(-1)[0],620],[GS_S[0],620]],
+  landC:[...GS_FG,[920,GS_FG.at(-1)[1]],[920,620],[GS_SR.at(-1)[0],620]],
+  coastA:GS_GY,coastB:GS_SR,relA:GS_GY,relB:GS_SR,labA:[120,520],labB:[480,560]};
+function gsSide(x,y,az){const a=az*Math.PI/180;return Math.sin(a)*(y-GS_S[1])+Math.cos(a)*(x-GS_S[0])>0}
+function gsDisputed(k){if(pre.land[k])return false;const x=(k%NX)*S,y=Math.floor(k/NX)*S;if(y>=GS_S[1])return false;if(Math.min(pre.dA[k],pre.dB[k])*GS_SC>200)return false;return gsSide(x,y,10)&&!gsSide(x,y,34)}
+function gsAward(){return fill(k=>{if(Math.min(pre.dA[k],pre.dB[k])*GS_SC>200)return NaN;const x=(k%NX)*S,y=Math.floor(k/NX)*S;if(y>=GS_S[1])return x>GS_S[0]?1:-1;return x-xAt(GS_AWARD,y)})}
+function gsDraw(o){
+  if(o.disp)cells(k=>gsDisputed(k)?'rgba(140,80,190,.35)':null);
+  pline(gsRay(10),'#a85a2a',2.5,[8,5]);pline(gsRay(34),'#2f5f8a',2.5,[8,5]);
+  const r10=gsRay(10)[1],r34=gsRay(34)[1];
+  text('蘇利南主張：N10°E 線',GS_S[0]+90,150,12,'#6a3a14','rgba(255,255,255,.85)');text('蓋亞那主張：N34°E 線',GS_S[0]+330,250,12,'#1f3d57','rgba(255,255,255,.85)');
+  if(o.award){pline([GS_TOP,GS_P19],'#1b2a35',3.5);pline([GS_P19,GS_P3],'#1b2a35',3.5,[3,4]);pline([GS_P3,GS_P2,GS_S],'#1b2a35',3.5);
+    [['點 2',GS_P2,-34,6],['點 3',GS_P3,-34,-4],['點 19',GS_P19,-40,0]].forEach(([t,[x,y],dx,dy])=>{ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text(t,x+dx,y+dy,11,'#1b2a35','rgba(255,255,255,.85)')})}
+  if(o.rig!==false){const[x,y]=GS_RIG;ctx.beginPath();ctx.rect(x-7,y-7,14,14);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();text('CGX 鑽井平台（約略位置）',x+90,y,11,'#1b2a35','rgba(255,255,255,.85)')}
+  text('法屬圭亞那',840,560,12,'#3a3a3a');text('柯蘭太因河口',GS_S[0]-10,GS_S[1]+22,11,'#333','rgba(255,255,255,.8)');text('大西洋',150,120,18,'rgba(27,42,53,.5)')}
+
+
+/* ---------- Jan Mayen 1993 (points from judgment; coasts schematic) ---------- */
+const pjm=([la,lo])=>[(lo+25)*29.0,(75.3-la)*93.75];
+const jd=(d,m,s,W)=>(d+m/60+s/3600)*(W?-1:1);
+const JM_PT={A:[jd(74,21,46.9),jd(5,0,27.7,1)],B:[jd(69,34,43.3),jd(12,9,25.5,1)],D:[jd(70,12,50.5),jd(15,10,21.8,1)],I:[jd(72,28,35.9),jd(9,23,9.4,1)],J:[jd(71,32,58.4),jd(11,11,23.6,1)],K:[jd(73,1,42.5),jd(12,25,23.2,1)],L:[jd(72,7,16.0),jd(14,40,25.4,1)],M:[jd(69,54,26.9),jd(13,38,1.0,1)],N:[jd(71,50,0.8),jd(12,50,48.2,1)],O:[jd(72,50,58.7),jd(11,23,23.2,1)]};
+for(const k in JM_PT)JM_PT[k]=pjm(JM_PT[k]);
+const JM_GL=[[75.3,-19.0],[74.5,-18.8],[74.0,-20.0],[73.5,-21.0],[73.0,-21.6],[72.5,-21.8],[72.0,-22.0],[71.5,-21.8],[71.0,-22.0],[70.5,-21.9],[70.1,-22.3],[69.5,-23.5],[68.8,-25]].map(pjm);
+const JM_IS=[[70.83,-9.05],[70.95,-8.6],[71.05,-8.2],[71.15,-7.95],[71.1,-7.85],[70.98,-8.25],[70.85,-8.85]].map(pjm);
+const JM={scale:60/93.75,nameA:'格陵蘭',nameB:'揚馬延',islName:'',
+  landA:[[-20,-20],...JM_GL,[-20,620]],landB:JM_IS,coastA:JM_GL,coastB:[...JM_IS,JM_IS[0]],relA:JM_GL,relB:JM_IS,labA:[60,200],labB:[pjm([71.4,-6.5])[0]+10,pjm([71.4,0])[1]]};
+const jmLerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const jmArea=p=>Math.abs(p.reduce((s,[x,y],i)=>{const[u,v]=p[(i+1)%p.length];return s+x*v-u*y},0))/2;
+const jmFrac=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)};
+const JM_COURT={m:jmFrac(JM_PT.M,JM_PT.D,JM_PT.B),n:jmFrac(JM_PT.N,JM_PT.L,JM_PT.J),o:jmFrac(JM_PT.O,JM_PT.K,JM_PT.I)};
+function jmLine(t){const P=JM_PT;return{M:jmLerp(P.D,P.B,t.m),N:jmLerp(P.L,P.J,t.n),O:jmLerp(P.K,P.I,t.o)}}
+function jmStats(t){const P=JM_PT,{M,N,O}=jmLine(t);const z=[[P.D,P.L,P.J,P.B],[P.L,P.K,P.I,P.J],[P.K,P.A,P.I]],d=[[P.D,P.L,N,M],[P.L,P.K,O,N],[P.K,P.A,O]];
+  const za=z.map(jmArea),da=d.map(jmArea);return{zones:za.map((a,i)=>[da[i],a-da[i]]),tot:[da.reduce((s,v)=>s+v,0),za.reduce((s,v)=>s+v,0)-da.reduce((s,v)=>s+v,0)]}}
+function jmDraw(o){const P=JM_PT,ov=[P.D,P.L,P.K,P.A,P.I,P.J,P.B];
+  if(o.t){const{M,N,O}=jmLine(o.t);poly([P.D,P.L,P.K,P.A,O,N,M],CA,null);poly([M,N,O,P.A,P.I,P.J,P.B],CB,null)}else poly(ov,'rgba(140,80,190,.35)',null);
+  if(o.zones){pline([P.L,P.J],'#555',1.5,[3,4]);pline([P.K,P.I],'#555',1.5,[3,4]);const c=(a)=>a.reduce((s,p)=>[s[0]+p[0]/a.length,s[1]+p[1]/a.length],[0,0]);
+    [['區 1（主要漁場）',[P.D,P.L,P.J,P.B]],['區 2',[P.L,P.K,P.I,P.J]],['區 3',[P.K,P.A,P.I]]].forEach(([t,a])=>{const[x,y]=c(a);text(t,x,y,11,'#333','rgba(255,255,255,.75)')})}
+  pline([P.D,P.L,P.K,P.A],'#a85a2a',2.5,[8,5]);pline([P.B,P.J,P.I,P.A],'#2f5f8a',2.5,[8,5]);pline([jmLerp(P.D,P.B,-.6),jmLerp(P.D,P.B,1.6)],'#888',1.5,[2,4]);
+  if(o.t){const{M,N,O}=jmLine(o.t);pline([M,N,O,P.A],o.court?'#1b2a35':'#ff7a59',3.5);if(o.handles)[M,N,O].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()})}
+  if(o.court)[['M',JM_PT.M,14,12],['N',JM_PT.N,-16,0],['O',JM_PT.O,-16,0],['A',JM_PT.A,16,-8]].forEach(([t,[x,y],dx,dy])=>{ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text(t,x+dx,y+dy,12,'#1b2a35','rgba(255,255,255,.85)')});
+  const cap=o.capelin;if(cap){ctx.setLineDash([5,4]);ctx.beginPath();ctx.ellipse(...jmLerp(P.M,P.N,.35),70,38,-.9,0,7);ctx.strokeStyle='#1b7f5a';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);text('毛鱗魚洄游（示意）',jmLerp(P.M,P.N,.35)[0]+60,jmLerp(P.M,P.N,.35)[1]+50,11,'#0f5a3e','rgba(255,255,255,.8)')}
+  text('中間線（挪威主張）',P.L[0]-75,P.L[1]+20,11,'#6a3a14','rgba(255,255,255,.85)');text('格陵蘭 200 浬線（丹麥主張）',P.I[0]+95,P.I[1]-10,11,'#1f3d57','rgba(255,255,255,.85)');
+  text('冰島 200 浬界限',jmLerp(P.D,P.B,1.4)[0]+40,jmLerp(P.D,P.B,1.4)[1]+14,11,'#555','rgba(255,255,255,.8)');text('冰島（往南，圖外）',600,585,12,'#3a3a3a','rgba(255,255,255,.7)')}
+
+
+/* ---------- Somalia v. Kenya 2021 (points from judgment; coasts schematic) ---------- */
+const psk=([la,lo])=>[(lo-38)*63,(2.5-la)*63];
+const skd=(d,m,s,neg)=>(d+m/60+s/3600)*(neg?-1:1);
+const SK_ST=psk([skd(1,39,44.0,1),skd(41,33,34.4)]),SK_A=psk([skd(1,47,39.1,1),skd(41,43,46.8)]),SK_B=psk([skd(3,4,21.3,1),skd(44,35,30.7)]);
+const SK_SO=[[skd(1,39,44.0,1),skd(41,33,34.4)],[-1.2,42.0],[-0.5,42.6],[0.0,43.0],[0.5,43.5],[1.0,44.1],[1.6,44.8],[2.0,45.3],[2.6,46.0]].map(psk);
+const SK_KE=[[skd(1,39,44.0,1),skd(41,33,34.4)],[-2.0,41.1],[-2.27,40.9],[-2.6,40.4],[-3.22,40.12],[-3.6,39.85],[-4.05,39.67],[-4.68,39.2]].map(psk);
+const SK_TZ=[[-4.68,39.2],[-5.1,39.1],[-6.0,38.9],[-7.0,39.3]].map(psk);
+const SK_PE=[[-4.9,39.7],[-5.05,39.82],[-5.3,39.78],[-5.5,39.65],[-5.35,39.6],[-5.1,39.62]].map(psk);
+const SK_TZY=SK_KE.at(-1)[1],SK_SC=60/63;
+const SK={scale:SK_SC,nameA:'肯亞',nameB:'索馬利亞',islName:'',
+  landA:[[-20,SK_ST[1]],SK_ST,...SK_KE.slice(1),[-20,SK_KE.at(-1)[1]]],landB:[[-20,-20],[SK_SO.at(-1)[0],-20],...SK_SO.slice().reverse(),[-20,SK_ST[1]]],
+  landC:[...SK_TZ,[-20,620],[-20,SK_TZ[0][1]]],coastA:SK_KE,coastB:SK_SO,relA:SK_KE,relB:SK_SO,labA:[90,250],labB:[150,90]};
+function skYAt(x,az){const a=az*Math.PI/180;if(x<=SK_ST[0])return SK_ST[1];if(x<=SK_A[0])return SK_ST[1]+(x-SK_ST[0])/(SK_A[0]-SK_ST[0])*(SK_A[1]-SK_ST[1]);return SK_A[1]+(x-SK_A[0])*(-Math.cos(a))/Math.sin(a)}
+function skOk(k){if(pre.land[k])return false;const y=Math.floor(k/NX)*S;if(y>=SK_TZY)return false;return Math.max(pre.dA[k],pre.dB[k])*SK_SC<=200}
+function skField(az){return fill(k=>{if(!skOk(k))return NaN;const x=(k%NX)*S,y=Math.floor(k/NX)*S;return skYAt(x,az)-y})}
+function skDraw(o){
+  cells(k=>{const y=Math.floor(k/NX)*S;return !pre.land[k]&&y>=SK_TZY?'rgba(150,150,150,.25)':null});
+  poly(SK_PE,'#b9bec2','#7a7f83',1.2);
+  pline([[SK_ST[0],SK_ST[1]],[900,SK_ST[1]]],'#2f5f8a',2,[8,5]);
+  if(o.eq)contour(fill(k=>skOk(k)?pre.dA[k]-pre.dB[k]:NaN),'#a85a2a',2,[8,5]);
+  contour(fill(k=>Math.min(pre.dA[k],pre.dB[k])*SK_SC-200),'#555',1.2,[2,4]);
+  pline([[SK_KE.at(-1)[0],SK_TZY],[900,SK_TZY]],'#888',1.5,[3,4]);
+  if(o.court)[['起點',SK_ST,-30,-12],['A',SK_A,-4,-16],['B',SK_B,14,-14]].forEach(([t,[x,y],dx,dy])=>{ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fillStyle='#1b2a35';ctx.fill();text(t,x+dx,y+dy,12,'#1b2a35','rgba(255,255,255,.85)')});
+  text('肯亞主張：緯線',720,SK_ST[1]-12,11,'#1f3d57','rgba(255,255,255,.85)');if(o.eq)text('索馬利亞主張：等距線',560,440,11,'#6a3a14','rgba(255,255,255,.85)');
+  text('坦尚尼亞（第三國）',90,560,12,'#3a3a3a');text('奔巴島',SK_PE[0][0]+40,SK_PE[0][1]+20,11,'#3a3a3a','rgba(255,255,255,.75)');text('肯亞—坦尚尼亞界線（示意）；以南本圖不處理',660,SK_TZY+14,11,'#555','rgba(255,255,255,.8)');text('印度洋',700,120,18,'rgba(27,42,53,.5)')}
+
+
+/* ---------- Timor Sea conciliation (schematic map only) ---------- */
+const TA_TL=[[0,150],[120,140],[260,120],[400,100],[540,90],[680,70],[800,55],[920,50]];
+const TA_AU=[[0,560],[150,520],[260,470],[360,500],[470,455],[600,470],[720,430],[820,440],[920,420]];
+const TA={noScale:true,scale:1.1,nameA:'東帝汶（帝汶島）',nameB:'澳洲',islName:'',landA:[[-20,-20],...TA_TL,[920,-20]],landB:[...TA_AU,[920,620],[-20,620]],coastA:TA_TL,coastB:TA_AU,relA:TA_TL,relB:TA_AU,labA:[450,40],labB:[450,560]};
+function taDraw(o){
+  contour(fill(k=>pre.dA[k]-pre.dB[k]),'#555',2,[8,5]);text('中間線（示意）',150,300,11,'#333','rgba(255,255,255,.8)');
+  pline([[0,205],[300,185],[600,160],[920,140]],'rgba(31,61,87,.35)',6);text('帝汶海槽（示意）',770,175,11,'#1f3d57','rgba(255,255,255,.8)');
+  ctx.setLineDash([6,4]);ctx.beginPath();ctx.ellipse(690,265,55,28,-.15,0,7);ctx.fillStyle=o.gs==='sr'?'rgba(255,122,89,.35)':'rgba(30,30,30,.12)';ctx.fill();ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+  text('大日昇氣田（示意）',690,265,12,'#1d1d1d','rgba(255,255,255,.8)');text('帝汶海',300,330,18,'rgba(27,42,53,.5)')}
+
+
+/* ---------- quick case framework ---------- */
+function geo(lat0,lat1,lon0,lon1){const k=600/(lat1-lat0),c=Math.cos((lat0+lat1)/2*Math.PI/180);return([la,lo])=>[(lo-lon0)*k*c,(lat1-la)*k]}
+function dot(p,t,col,dx=0,dy=-14,r=4){ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fillStyle=col||'#1b2a35';ctx.fill();if(t)text(t,p[0]+dx,p[1]+dy,11,'#1b2a35','rgba(255,255,255,.85)')}
+function quickCase(cfg){return{tab:cfg.tab,t:cfg.tab,build(){
+  const c=st[cfg.id]=st[cfg.id]||{step:1,ans:{},done:false};
+  load(cfg.scen);G=GEQ=null;$('#mapNote').textContent=cfg.note;
+  const steps=['1 '+(cfg.s1||'案情'),'2 你的判斷','3 '+(cfg.s3||(cfg.who||'法院')+'怎麼判'),'4 反思'];
+  const n=cfg.qs.filter(q=>c.ans[q[0]]).length,right=cfg.qs.filter(q=>c.ans[q[0]]===q[3]).length;
+  let html=`<p class="kicker">${cfg.kicker==='AK'?akick(cfg.tab):cfg.kicker||'判例單元'}</p><h2>${cfg.title}</h2><div class="seg" id="qcSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  view={after:()=>cfg.draw(c.step)};legend(cfg.legend(c.step));
+  if(c.step===1)html+=cfg.intro+cfg.src+`<div class="pager"><span></span><button class="primary" id="qcNext">下一步：你的判斷 →</button></div>`;
+  if(c.step===2)html+=`<p>${cfg.qintro||'回答下面的問題，再看判決怎麼說。'}</p>`+cfg.qs.map(([id,q,opts])=>`<div class="card"><p><b>${q}</b></p>${opts.map(([k,t])=>`<label style="display:flex;gap:8px;margin:6px 0"><input type="radio" name="qc_${id}" value="${k}" ${c.ans[id]===k?'checked':''} style="width:20px;height:20px;flex:none">${t}</label>`).join('')}</div>`).join('')+
+    `<div class="pager"><button id="qcBack">← 案情</button><button class="primary" id="qcSubmit" ${n===cfg.qs.length?'':'disabled'}>${n===cfg.qs.length?'看結果 →':`還有 ${cfg.qs.length-n} 題`}</button></div>`;
+  if(c.step===3)html+=`<p>你答對 <b>${right} / ${cfg.qs.length}</b> 題。</p>`+cfg.qs.map(([id,q,opts,a,ex])=>`<div class="card"><p><b>${q}</b></p><p><span class="${c.ans[id]===a?'good':'warn'}">${c.ans[id]===a?'答對了。':'答案：'+opts.find(o=>o[0]===a)[1]}</span></p><p>${ex}</p></div>`).join('')+(cfg.ruling||'')+cfg.src+`<div class="pager"><button id="qcBack">← 你的判斷</button><button class="primary" id="qcNext">反思 →</button></div>`;
+  if(c.step===4)html+=cfg.reflect+`<div class="pager"><button id="qcBack">← ${cfg.s3||(cfg.who||'法院')+'怎麼判'}</button><button class="primary" id="next">下一個單元 →</button></div>`;
+  P.innerHTML=html;
+  document.querySelectorAll('#qcSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#qcNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#qcBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  cfg.qs.forEach(([id])=>document.querySelectorAll(`input[name=qc_${id}]`).forEach(r=>r.onchange=()=>{c.ans[id]=r.value;const sy=P.scrollTop;UNITS[unit].build();P.scrollTop=sy;draw()}));
+  const sb=$('#qcSubmit');if(sb)sb.onclick=()=>{c.done=true;c.step=3;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(cfg.after)cfg.after(c);
+}}}
+const ICJ=(n)=>`<a href="https://www.icj-cij.org/case/${n}" target="_blank" rel="noopener">國際法院案件頁面</a>`;
+
+/* Gulf of Maine */
+const pgm=geo(39.8,45.6,-72.6,-60.5);const gmd=(d,m,s)=>d+m/60+s/3600;
+const GM_US=[[45.6,-67.5],[45.1,-67.1],[44.8,-66.98],[44.6,-67.6],[44.4,-68.2],[44.2,-69.0],[43.8,-69.9],[43.56,-70.2],[43.0,-70.7],[42.6,-70.62],[42.35,-71.0],[42.0,-70.6],[41.75,-70.5],[41.67,-69.95],[42.05,-70.2],[41.9,-70.0],[41.55,-69.95],[41.3,-70.2],[41.5,-70.8],[41.4,-71.5],[41.3,-72.6]].map(pgm);
+const GM_CA=[[45.6,-67.5],[45.1,-67.1],[44.8,-66.98],[45.1,-66.4],[45.3,-65.7],[45.6,-64.8],[45.6,-60.5],[45.2,-61.0],[44.65,-63.57],[44.3,-64.3],[43.8,-65.0],[43.39,-65.62],[43.84,-66.12],[44.3,-66.0],[44.7,-65.4],[45.3,-64.4],[45.6,-64.2]].map(pgm);
+const GM_P={A:[gmd(44,11,12),-gmd(67,16,46)],B:[gmd(42,53,14),-gmd(67,44,35)],C:[gmd(42,31,8),-gmd(67,28,5)],D:[gmd(40,27,5),-gmd(65,41,59)]};for(const k in GM_P)GM_P[k]=pgm(GM_P[k]);
+const GM_SEAL=pgm([gmd(43,23,33),-gmd(66,1,21)]);
+const GM_NB=[[45.6,-67.5],[45.1,-67.1],[44.8,-66.98],[45.1,-66.4],[45.3,-65.7],[45.6,-64.8]].map(pgm);
+const GM_NS=[[45.6,-64.2],[45.3,-64.4],[44.7,-65.4],[44.3,-66.0],[43.84,-66.12],[43.39,-65.62],[43.8,-65.0],[44.3,-64.3],[44.65,-63.57],[45.2,-61.0],[45.6,-60.5]].map(pgm);
+const GM={scale:60/103.4,nameA:'美國',nameB:'加拿大',islName:'',landA:[[-20,620],[-20,-20],...GM_US,[-20,GM_US.at(-1)[1]]],landB:[...GM_NB,[GM_NB.at(-1)[0],-20],[GM_NB[0][0],-20]],coastA:GM_US,coastB:GM_NS.slice(1,9),relA:GM_US,relB:GM_CA,labA:[90,200],labB:[430,25]};
+function gmDraw(s){const P=GM_P;poly([...GM_NS,[920,-20],[GM_NS[0][0],-20]],'#ecd6a8','#7a6440',1.5);pline(GM_NS,'#a85a2a',3);text('新斯科細亞',...pgm([44.6,-63.9]),13,'#6a3a14');ctx.setLineDash([6,4]);ctx.beginPath();ctx.ellipse(...pgm([41.45,-67.6]),95,38,-.35,0,7);ctx.fillStyle='rgba(30,140,90,.12)';ctx.fill();ctx.strokeStyle='#1b7f5a';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);text('喬治淺灘（漁場）',...pgm([41.2,-67.2]),12,'#0f5a3e','rgba(255,255,255,.8)');
+  dot(GM_SEAL,'海豹島',('#a85a2a'),40,8);text('緬因灣',...pgm([43.2,-68.6]),16,'rgba(27,42,53,.5)');text('芬迪灣',...pgm([45.0,-66.0]),11,'#1f3d57','rgba(255,255,255,.7)');
+  if(s>=3){pline([P.A,P.B,P.C,P.D],'#1b2a35',3.5);[['A',P.A,14,-10],['B',P.B,-14,0],['C',P.C,16,0],['D',P.D,14,10]].forEach(([t,p,dx,dy])=>dot(p,t,null,dx,dy));
+    text('第一段：兩條垂線的角平分線',...[P.A[0]+110,(P.A[1]+P.B[1])/2],11,'#1b2a35','rgba(255,255,255,.85)');text('第二段：修正後的中間線',P.B[0]-100,P.B[1]+12,11,'#1b2a35','rgba(255,255,255,.85)');text('第三段：垂直於灣口封口線',(P.C[0]+P.D[0])/2+100,(P.C[1]+P.D[1])/2,11,'#1b2a35','rgba(255,255,255,.85)')}}
+
+/* Qatar v Bahrain */
+const pqb=geo(24.9,26.75,49.9,52.0);
+const QB_QA=[[26.18,51.2],[26.05,51.0],[25.98,50.95],[25.8,50.85],[25.6,50.78],[25.4,50.76],[25.1,50.8],[24.9,50.85],[24.9,52],[25.3,51.6],[25.6,51.55],[25.9,51.53],[26.1,51.35]].map(pqb);
+const QB_BH=[[26.29,50.48],[26.25,50.62],[26.15,50.62],[26.0,50.6],[25.8,50.57],[25.8,50.5],[26.0,50.45],[26.2,50.45]].map(pqb);
+const QB_SA=[[26.75,49.9],[26.4,50.1],[26.2,50.2],[25.9,50.2],[25.5,50.4],[25.0,50.6],[24.9,50.6],[24.9,49.9]].map(pqb);
+const QB_F={hawar:['哈瓦爾群島（判歸巴林）',[25.65,50.77],[[25.72,50.75],[25.66,50.78],[25.6,50.76],[25.66,50.74]]],janan:['賈南島（判歸卡達）',[25.55,50.72]],zub:['祖巴拉（判歸卡達）',[25.97,51.03]],qj:['吉塔特賈拉達（島嶼，判歸巴林）',[26.18,50.92]],fd:['法什特迪巴勒（低潮高地，卡達）',[26.27,51.04]],faz:['法什特阿茲姆',[26.0,50.68]],fj:['法什特賈里姆（北部，不給效力）',[26.55,50.78]]};
+const QB={scale:60/(600/1.85),nameA:'卡達',nameB:'巴林',islName:'',landA:[...QB_QA],landB:QB_BH,landC:QB_SA,coastA:QB_QA,coastB:[...QB_BH,QB_BH[0]],relA:QB_QA,relB:QB_BH,labA:[pqb([25.4,51.2])[0],pqb([25.4,51.2])[1]],labB:[pqb([25.95,50.3])[0],pqb([25.95,50.3])[1]]};
+function qbDraw(s){for(const k in QB_F){const[t,p,shape]=QB_F[k];const xy=pqb(p);if(shape)poly(shape.map(pqb),'#ecd6a8','#7a6440',1.2);dot(xy,s>=3||k==='zub'||k==='hawar'?t:t.replace(/（.*）/,''),k==='fd'||k==='faz'||k==='fj'?'#2f7fc0':'#a85a2a',k==='qj'?120:k==='fd'?110:k==='janan'?-80:70,k==='fj'?-14:6)}
+  text('沙烏地阿拉伯（第三國）',...pqb([25.4,50.15]),12,'#3a3a3a');text('波斯灣',...pqb([26.5,51.5]),16,'rgba(27,42,53,.5)');
+}
+
+/* Ghana / Cote d'Ivoire */
+const pgc=geo(0.5,6.0,-6.2,0.2);
+const GC_GH=[[5.09,-3.1],[5.0,-2.8],[4.85,-2.3],[4.75,-1.9],[5.0,-1.6],[5.1,-1.2],[5.25,-0.6],[5.55,0.0],[5.8,0.2]].map(pgc);
+const GC_CI=[[5.09,-3.1],[5.15,-3.6],[5.2,-4.0],[5.25,-4.6],[5.1,-5.2],[4.95,-5.7],[4.7,-6.2]].map(pgc);
+const GC_ST=pgc([5.09,-3.1]),GC_AZ=(191+38/60+6.7/3600)*Math.PI/180;
+const GC={scale:60/109,nameA:'迦納',nameB:'象牙海岸',islName:'',landA:[...GC_GH,[920,-20],[GC_ST[0],-20]],landB:[...GC_CI,[-20,-20],[GC_ST[0],-20]],coastA:GC_GH,coastB:GC_CI,relA:GC_GH,relB:GC_CI,labA:[650,40],labB:[200,40]};
+function gcDraw(s){const end=[GC_ST[0]+Math.sin(GC_AZ)*700,GC_ST[1]-Math.cos(GC_AZ)*700];
+  contour(fill(k=>pre.dA[k]-pre.dB[k]),'#7d8d98',2,[8,5]);
+  [[pgc([4.0,-3.0]),'油田（示意）'],[pgc([3.4,-3.2]),'']].forEach(([p,t],i)=>{if(!t)return;ctx.beginPath();ctx.ellipse(p[0]+10,p[1],40,22,0,0,7);ctx.fillStyle='rgba(30,30,30,.12)';ctx.fill();ctx.strokeStyle='#333';ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);text(t,p[0]+10,p[1],11,'#1d1d1d','rgba(255,255,255,.8)')});
+  if(s>=3){pline([GC_ST,end],'#1b2a35',3.5);dot(GC_ST,'BP 55+',null,-44,-6);text("方位 191°38'06.7\"（自 F 點起，示意）",GC_ST[0]-120,GC_ST[1]+220,11,'#1b2a35','rgba(255,255,255,.85)')}
+  text('大西洋（幾內亞灣）',450,450,16,'rgba(27,42,53,.5)')}
+
+/* Mauritius / Maldives */
+const pmm=geo(-8,1.5,67.5,78.5);
+const MM_IS={addu:['阿杜環礁（馬爾地夫）',[-0.63,73.15],'#c9d7b4'],fua:['福阿穆拉（馬爾地夫）',[-0.3,73.43],'#c9d7b4'],hd:['胡瓦杜環礁（馬爾地夫）',[0.5,73.2],'#c9d7b4'],pb:['佩羅斯巴諾斯',[-5.3,71.9],'#ecd6a8'],sal:['薩洛蒙群島',[-5.32,72.26],'#ecd6a8'],bl:['布倫亨礁（低潮高地）',[-5.2,72.48],'#7fb3d5'],dg:['迪亞哥加西亞',[-7.3,72.4],'#ecd6a8']};
+const MM_P={p1:[-(2+17/60+21.4/3600),70+11/60+56.2/3600],x:[-(3+7/60+28.9/3600),73+19/60+11.0/3600],y:[-(3+20/60+54.8/3600),75+12/60+52.1/3600]};for(const k in MM_P)MM_P[k]=pmm(MM_P[k]);
+const MM={scale:60/(600/9.5),nameA:'',nameB:'',islName:'',landA:[[2000,2000],[2001,2000],[2001,2001]],landB:[[2000,2000],[2001,2000],[2001,2001]],coastA:[[2000,2000],[2001,2001]],coastB:[[2000,2000],[2001,2001]],relA:[],relB:[],labA:[-99,-99],labB:[-99,-99]};
+function mmDraw(s){for(const k in MM_IS){const[t,p,col]=MM_IS[k];const xy=pmm(p);ctx.beginPath();ctx.arc(xy[0],xy[1],k==='bl'?6:5,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=1.2;ctx.stroke();text(t,xy[0]+(k==='bl'?75:k==='sal'?60:k==='pb'?-60:k==='fua'?80:60),xy[1]+(k==='sal'?14:k==='bl'?-12:k==='fua'?-10:k==='addu'?14:0),11,'#1b2a35','rgba(255,255,255,.85)')}
+  text('馬爾地夫（北）',...pmm([0.9,75.5]),18,'#2d5a3a');text('查戈斯群島（模里西斯）',...pmm([-6.4,74.8]),16,'#6a3a14');text('印度洋',...pmm([-2.0,76.8]),16,'rgba(27,42,53,.5)');
+  if(s>=3){const P=MM_P;pline([P.p1,P.x],'#1b2a35',3,[3,4]);pline([P.x,P.y],'#1b2a35',3.5);dot(P.p1,'點 1',null,-10,-14);dot(P.x,'點 X',null,0,-14);dot(P.y,'點 Y',null,10,-14);text('點 2–36 省略，以虛線示意',(P.p1[0]+P.x[0])/2,(P.p1[1]+P.x[1])/2+18,11,'#1b2a35','rgba(255,255,255,.85)')}}
+
+/* Japan-Korea JDZ */
+const pjk=geo(26.5,35.0,121.5,132.5);
+const JK_KR=[[35.0,126.3],[34.7,126.4],[34.4,126.6],[34.5,127.4],[34.8,128.0],[35.0,128.6],[35.0,121.5]].map(pjk);
+const JK_JEJU=[[33.55,126.2],[33.5,126.9],[33.25,126.6],[33.3,126.2]].map(pjk);
+const JK_KY=[[35.0,129.9],[33.6,129.9],[33.2,129.6],[32.8,129.8],[32.3,130.2],[31.4,130.2],[31.0,130.7],[31.3,131.3],[32.0,131.5],[33.0,132.0],[33.5,131.7],[35.0,132.5]].map(pjk);
+const JK_RY=[[[28.4,129.5],[28.1,129.3],[27.9,129.2]],[[26.9,128.2],[26.6,127.9],[26.5,127.8]]].map(a=>a.map(pjk));
+const JK_JDZ=[[32.95,127.0],[32.6,127.7],[31.9,128.5],[31.1,128.9],[30.0,129.0],[28.6,128.4],[28.4,127.6],[29.6,126.0],[30.6,125.8],[31.5,126.1],[32.3,126.6]].map(pjk);
+const JK_TR=[[31.8,130.3],[30.8,129.8],[29.6,129.3],[28.6,128.6],[27.4,127.4],[26.5,126.6]].map(pjk);
+const JK_MED=[[33.3,128.6],[32.6,127.4],[31.6,126.6],[30.5,126.3],[29.3,126.1],[27.8,125.6],[26.5,125.0]].map(pjk);
+const JK={scale:60/(600/8.5),nameA:'韓國',nameB:'日本（九州）',islName:'',landA:JK_KR,landB:JK_KY,coastA:JK_KR,coastB:JK_KY,relA:[],relB:[],labA:pjk([35.0,127.0]).map((v,i)=>i?v+18:v),labB:pjk([32.3,131.1])};
+function jkDraw(s,mode){poly(JK_JEJU,'#c9d7b4','#55654a',1.2);JK_RY.forEach(a=>pline(a,'#7a6440',4));
+  poly(JK_JDZ,mode==='np'?'rgba(47,127,192,.3)':mode==='med'?'rgba(140,80,190,.25)':'rgba(255,122,89,.3)','#c2185b',2);
+  if(mode==='med'){ctx.save();ctx.beginPath();JK_JDZ.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.beginPath();[...JK_MED,[900,600],[900,0]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle='rgba(224,122,63,.45)';ctx.fill();ctx.restore()}
+  pline(JK_TR,'#1f3d57',5);pline(JK_MED,'#555',2,[8,5]);
+  text('共同開發區（示意）',...pjk([30.4,127.6]),12,'#7a1040','rgba(255,255,255,.85)');text('沖繩海槽（示意）',...pjk([29.0,129.0]),11,'#1f3d57','rgba(255,255,255,.85)');text('中間線（示意）',...pjk([27.6,125.2]),11,'#333','rgba(255,255,255,.85)');
+  text('濟州島',...pjk([33.7,126.6]),11,'#2d5a3a','rgba(255,255,255,.8)');text('東海',...pjk([28.0,123.5]),16,'rgba(27,42,53,.5)');text('中國方向（第三國）',...pjk([31.0,122.4]),11,'#3a3a3a','rgba(255,255,255,.7)')}
+
+
+/* ---------- practice units: schematic maps ---------- */
+const NOSC={noScale:true,scale:1,nameA:'',nameB:'',islName:'',landA:[[2000,2000],[2001,2000],[2001,2001]],landB:[[2000,2000],[2001,2000],[2001,2001]],coastA:[[2000,2000],[2001,2001]],coastB:[[2000,2000],[2001,2001]],relA:[],relB:[],labA:[-99,-99],labB:[-99,-99]};
+const LAND1='#c9d7b4',LAND2='#ecd6a8',LAND3='#b9bec2';
+const lab=(t,x,y,s=13,c='#1b2a35')=>text(t,x,y,s,c,'rgba(255,255,255,.8)');
+const TOOLQ=(ans,ex)=>['tool','這兩國用的是哪一種工具？',[['del','劃定界線'],['jd','共同開發'],['unit','跨界油氣田單一化'],['fish','漁業臨時安排，不碰劃界'],['split','海床與水體分開劃界']],ans,ex];
+function drawFrigg(s){poly([[0,0],[330,0],[300,200],[340,420],[0,600]],LAND3,'#7a7f83',1.2);poly([[900,0],[640,0],[680,250],[620,600],[900,600]],LAND3,'#7a7f83',1.2);
+  lab('英國（示意）',120,300,16);lab('挪威（示意）',790,300,16);pline([[470,0],[470,600]],'#1b2a35',3);lab('1965 年大陸礁層界線（中間線，示意）',470,30,11);
+  ctx.beginPath();ctx.ellipse(490,300,95,55,0,0,7);ctx.fillStyle='rgba(224,122,63,.35)';ctx.fill();ctx.strokeStyle='#a85a2a';ctx.lineWidth=2;ctx.stroke();lab('弗瑞格氣田',490,300,13);
+  if(s>=3){lab('英國側 39.18%',420,380,12,'#1f3d57');lab('挪威側 60.82%',570,380,12,'#6a3a14')}}
+function drawMT(s){poly([[0,0],[520,0],[470,120],[380,180],[330,300],[300,420],[340,520],[400,600],[0,600]],LAND1,'#55654a',1.2);lab('泰國',150,250,16);
+  poly([[400,600],[520,540],[600,600]],LAND2,'#7a6440',1.2);lab('馬來西亞',500,580,14);poly([[900,0],[760,0],[800,140],[900,260]],LAND3,'#7a7f83',1.2);lab('越南（第三國）',830,80,12);
+  const J=[[520,330],[640,300],[700,380],[610,470],[520,430]];poly(J,'rgba(255,122,89,.35)','#c2185b',2);lab('共同開發區（約 7,250 平方公里，示意）',610,385,11);lab('泰國灣',600,180,16,'rgba(27,42,53,.5)')}
+function drawPerth(s){poly([[0,0],[900,0],[900,120],[700,150],[520,130],[350,160],[150,140],[0,170]],LAND2,'#7a6440',1.2);lab('印尼（示意）',450,60,16);
+  poly([[0,600],[900,600],[900,500],[700,470],[500,500],[300,480],[0,510]],LAND1,'#55654a',1.2);lab('澳洲（示意）',450,560,16);
+  const sea=[[0,260],[300,250],[600,240],[900,235]],eez=[[0,330],[300,320],[600,315],[900,310]];
+  if(s>=3){ctx.beginPath();[...sea,...eez.slice().reverse()].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle='rgba(140,80,190,.3)';ctx.fill();lab('重疊區：海床屬澳洲，水體屬印尼',450,285,12,'#5a2d82')}
+  pline(sea,'#a85a2a',3);pline(eez,'#2f5f8a',3,[10,6]);lab('海床界線（較靠近印尼）',150,240,11);lab('專屬經濟海域界線',150,345,11)}
+function drawCJ(s){poly([[0,0],[230,0],[260,150],[220,300],[260,450],[200,600],[0,600]],LAND3,'#7a7f83',1.2);lab('中國（示意）',100,300,16);
+  [[700,520],[740,470],[780,430],[820,380],[860,330]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle=LAND3;ctx.fill();ctx.strokeStyle='#7a7f83';ctx.stroke()});lab('琉球群島（示意）',800,470,12);
+  poly([[900,0],[760,0],[820,120],[900,160]],LAND3,'#7a7f83',1.2);lab('日本九州（示意）',840,60,12);
+  pline([[480,0],[500,200],[520,400],[540,600]],'#555',2,[8,5]);lab('日本主張的中間線（示意）',560,560,11);
+  ctx.beginPath();ctx.arc(470,330,9,0,7);ctx.fillStyle='#ff7a59';ctx.fill();lab('春曉／白樺（中間線西側）',380,350,11);
+  poly([[470,170],[560,160],[580,230],[490,245]],'rgba(255,122,89,.3)','#c2185b',2);lab('共同開發區（2008 年，示意）',600,140,11)}
+function drawBar(s){poly([[0,600],[0,480],[150,470],[300,500],[420,520],[460,600]],LAND1,'#55654a',1.2);lab('挪威（示意）',180,560,15);
+  poly([[460,600],[520,520],[700,530],[900,500],[900,600]],LAND2,'#7a6440',1.2);lab('俄羅斯（示意）',700,570,15);
+  poly([[120,40],[260,30],[290,140],[150,170]],LAND1,'#55654a',1.2);lab('斯瓦巴（挪威）',200,100,12);
+  poly([[780,180],[840,120],[880,200],[820,330],[760,340]],LAND2,'#7a6440',1.2);lab('新地島（俄羅斯）',820,260,12);
+  const med=[[455,515],[520,380],[570,240],[610,80],[630,0]],sec=[[455,515],[455,0]];
+  ctx.beginPath();[...med,...sec.slice().reverse()].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle='rgba(140,80,190,.3)';ctx.fill();
+  pline(med,'#2f5f8a',2.5,[8,5]);pline(sec,'#a85a2a',2.5,[8,5]);lab('挪威主張：中間線',680,300,11,'#1f3d57');lab('俄羅斯主張：扇形線',360,300,11,'#6a3a14');
+  if(s>=3){pline([[455,515],[488,380],[512,240],[530,80],[540,0]],'#1b2a35',3.5);lab('2010 年條約界線（示意）',560,160,11)}}
+const ptj=geo(23.2,28.0,120.0,128.0);const tjd=(d,m,sec)=>d+(m||0)/60+(sec||0)/3600;
+const TJ_AREA=[[27,tjd(126,20)],[27,tjd(122,30)],[tjd(24,46),tjd(122,30)],[tjd(24,49,37),tjd(122,44)],[tjd(24,50),124],[tjd(25,19),tjd(124,40)],[tjd(25,29,45),tjd(125,20)],[tjd(25,30),tjd(125,30)],[tjd(25,32,17),tjd(125,30)],[tjd(25,40),126],[tjd(26,30),126]].map(ptj);
+const TJ_TW=[[25.3,121.55],[25.12,121.9],[25.0,122.0],[24.6,121.85],[24.0,121.62],[23.2,121.45],[23.2,120.1],[23.6,120.15],[24.2,120.5],[24.8,120.9],[25.12,121.35]].map(ptj);
+const TJ_IS=[['與那國島',[24.46,123.0],14,10],['西表島',[24.33,123.82],18,9],['石垣島',[24.42,124.17],14,8],['多良間島',[24.66,124.7],8,5],['宮古島',[24.78,125.3],14,8]];
+const TJ_SK=[['彭佳嶼',[25.63,122.07]],['釣魚臺列嶼（日稱尖閣諸島）',[25.78,123.5]]];
+function drawTJ(s){poly(TJ_TW,LAND1,'#55654a',1.5);lab('臺灣',...ptj([23.9,120.9]),16,'#2d5a3a');
+  poly([[ptj([26.6,127.65])[0],ptj([26.6,127.65])[1]],[ptj([26.9,128.0])[0],0],[920,0],[920,ptj([26.0,128])[1]],ptj([26.1,127.65])],LAND2,'#7a6440',1.2);lab('沖繩島',...ptj([26.45,127.55]),11);
+  pline([[0,ptj([27,0])[1]],[900,ptj([27,0])[1]]],'#555',1.5,[3,4]);lab('北緯 27 度（以北：中日漁業協定的海域）',...ptj([27.25,124.3]),11,'#333');
+  poly(TJ_AREA,'rgba(255,122,89,.28)','#c2185b',2.5);
+  TJ_IS.forEach(([n,p,rx,ry])=>{const[x,y]=ptj(p);ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fillStyle=LAND2;ctx.fill();ctx.strokeStyle='#7a6440';ctx.lineWidth=1.2;ctx.stroke();lab(n,x,y+20,11,'#6a3a14')});
+  lab('先島群島（日本）',...ptj([24.0,124.4]),13,'#6a3a14');
+  TJ_SK.forEach(([n,p],k)=>{const[x,y]=ptj(p);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=LAND3;ctx.fill();ctx.strokeStyle='#555';ctx.stroke();lab(n,x+(k?0:-10),y-14,11,'#333')});
+  if(s>=1){const c=ptj([26.3,124.2]);lab('協議適用海域（約 7.4 萬平方公里）',c[0],c[1],13,'#7a1040')}
+  ['a','b','c','d','e','f','g','h','i','j','k'].forEach((t,k)=>{if(s<3)return;const[x,y]=TJ_AREA[k];ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fillStyle='#c2185b';ctx.fill();text(t,x+(k===1||k===2?-10:10),y+(k===0||k===1?-10:10),10,'#7a1040','rgba(255,255,255,.8)')});
+  lab('東海',...ptj([27.6,121.5]),15,'rgba(27,42,53,.5)');lab('太平洋',...ptj([23.6,126.5]),15,'rgba(27,42,53,.5)')}
+
+const UNEQ={scale:.4,landA:[[0,0],[120,0],[160,150],[130,300],[165,450],[130,600],[0,600]],landB:[[900,150],[770,170],[745,240],[760,330],[740,420],[900,440]],
+  coastA:[[120,0],[160,150],[130,300],[165,450],[130,600]],coastB:[[900,150],[770,170],[745,240],[760,330],[740,420],[900,440]],
+  relA:[[120,0],[160,150],[130,300],[165,450],[130,600]],relB:[[770,170],[745,240],[760,330],[740,420]],labA:[60,300],labB:[840,300]};
+
+/* ---------- field precompute ---------- */
+let sc=null,pre=null,G=null,GEQ=null;
+function load(s){sc=s;const n=NX*NY;pre={dA:new Float32Array(n),dB:new Float32Array(n),dI:new Float32Array(n),land:new Uint8Array(n),oil:new Uint8Array(n),fish:new Uint8Array(n)};
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=i*S,y=j*S;
+    pre.land[k]=(inPoly(x,y,s.landA)||inPoly(x,y,s.landB)||(s.landC&&inPoly(x,y,s.landC))||(s.isl&&inPoly(x,y,s.isl)))?1:0;
+    pre.dA[k]=dist(x,y,s.coastA);pre.dB[k]=dist(x,y,s.coastB);pre.dI[k]=s.isl?dist(x,y,s.isl,true):Infinity;
+    if(s.oil)pre.oil[k]=Math.hypot(x-s.oil.x,y-s.oil.y)<s.oil.r?1:0;
+    if(s.fish)pre.fish[k]=((x-s.fish.x)/s.fish.rx)**2+((y-s.fish.y)/s.fish.ry)**2<1?1:0}}
+const TS=30;
+function gEff(k,eff,sh=0){const kk=1-sh,dA=pre.dA[k],dB=pre.dB[k],dI=pre.dI[k],gN=dA-kk*dB,gF=dA-kk*Math.min(dB,dI);
+  return eff==='full'?gF:eff==='none'?gN:eff==='half'?(gF+gN)/2:Math.max(gN,TS-dI)}
+function fill(fn){const g=new Float32Array(NX*NY);for(let k=0;k<g.length;k++)g[k]=pre.land[k]?NaN:fn(k);return g}
+function crossX(g,y){const j=Math.round(Math.min(y,H-1)/S);let p=null;for(let i=0;i<NX;i++){const v=g[j*NX+i];if(Number.isNaN(v)){p=null;continue}if(p!==null&&p<=0&&v>0)return(i-1)*S+S*(-p)/(v-p);p=v}return null}
+function stats(g,jdz){let a=0,b=0,oa=0,ob=0,fa=0,fb=0;for(let k=0;k<g.length;k++){const v=g[k];if(Number.isNaN(v))continue;const B=v>0;B?b++:a++;if(pre.oil[k])B?ob++:oa++;if(pre.fish[k])B?fb++:fa++}
+  if(jdz){const t=oa+ob;oa=ob=t/2}return{a,b,oa,ob,fa,fb}}
+const pct=(x,y)=>x+y?Math.round(100*x/(x+y)):0;
+const nm2=(c,s)=>Math.round(c*(S*s)**2/100)*100;
+
+/* ---------- drawing ---------- */
+const cv=$('#map'),ctx=cv.getContext('2d');
+let view={};
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*2/3*d);draw()}
+new ResizeObserver(resize).observe(cv);
+function poly(p,f,s,w){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=w;ctx.stroke()}}
+function pline(p,s,w,dash){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=s;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function contour(g,s,w,dash){ctx.beginPath();for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){const k=j*NX+i,a=g[k],b=g[k+1],c=g[k+NX+1],d=g[k+NX];if([a,b,c,d].some(Number.isNaN))continue;const P=[],x=i*S,y=j*S;
+  if((a>0)!==(b>0))P.push([x+S*a/(a-b),y]);if((b>0)!==(c>0))P.push([x+S,y+S*b/(b-c)]);if((d>0)!==(c>0))P.push([x+S*d/(d-c),y+S]);if((a>0)!==(d>0))P.push([x,y+S*a/(a-d)]);
+  for(let q=0;q+1<P.length;q+=2){ctx.moveTo(...P[q]);ctx.lineTo(...P[q+1])}}ctx.strokeStyle=s;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.lineCap='round';ctx.stroke();ctx.setLineDash([])}
+function text(t,x,y,size,color,bg){ctx.font=`700 ${size}px "Noto Sans TC",sans-serif`;const w=ctx.measureText(t).width;if(bg){ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2-8,y-size/2-6,w+16,size+12,8);ctx.fill()}ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+function cells(fn){for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const c=fn(j*NX+i);if(!c)continue;ctx.fillStyle=c;ctx.fillRect(i*S-S/2,j*S-S/2,S,S)}}
+const CA='rgba(47,127,192,.30)',CB='rgba(224,122,63,.30)';
+function draw(){if(!sc)return;const z=cv.width/W;ctx.setTransform(z,0,0,z,0,0);ctx.fillStyle='#d6ebf5';ctx.fillRect(0,0,W,H);if(view.before)view.before();
+  if(view.claims)cells(k=>{if(pre.land[k])return null;const a=pre.dA[k]*sc.scale<=200,b=pre.dB[k]*sc.scale<=200;return a&&b?'rgba(140,80,190,.45)':a?CA:b?CB:null});
+  if(view.regions&&G)cells(k=>Number.isNaN(G[k])?null:G[k]>0?CB:CA);
+  if(view.res&&sc.oil){ctx.setLineDash([6,4]);ctx.beginPath();ctx.arc(sc.oil.x,sc.oil.y,sc.oil.r,0,7);ctx.fillStyle=view.jdz?'rgba(255,122,89,.3)':'rgba(30,30,30,.12)';ctx.fill();ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(sc.fish.x,sc.fish.y,sc.fish.rx,sc.fish.ry,0,0,7);ctx.fillStyle='rgba(30,140,90,.15)';ctx.fill();ctx.strokeStyle='#1b7f5a';ctx.stroke();ctx.setLineDash([]);
+    text(view.jdz?'油氣田（共同開發）':'油氣田',sc.oil.x,sc.oil.y,15,'#1d1d1d','rgba(255,255,255,.78)');text('漁場',sc.fish.x,sc.fish.y,15,'#0f5a3e','rgba(255,255,255,.78)')}
+  if(sc.landC)poly(sc.landC,'#b9bec2','#7a7f83',1.5);poly(sc.landA,'#c9d7b4','#55654a',1.5);poly(sc.landB,'#ecd6a8','#7a6440',1.5);if(sc.isl)poly(sc.isl,'#ecd6a8','#7a6440',1.5);
+  pline(sc.coastA,'#2f5f8a',3);pline(sc.coastB,'#a85a2a',3);if(sc.isl)poly(sc.isl,null,'#a85a2a',3);
+  if(view.rel){pline(sc.relA,'rgba(47,127,192,.9)',8);pline(sc.relB,'rgba(224,122,63,.9)',8)}
+  if(view.eq&&GEQ)contour(GEQ,'#7d8d98',2,[8,6]);
+  if(view.line&&G)contour(G,'#1b2a35',3.5);
+  if(view.handles){pline(view.handles,'#ff7a59',4);view.handles.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()})}
+  if(view.found)view.found.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fillStyle='#1b9e6a';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()});
+  if(view.probe){const[px,py]=view.probe,na=near(px,py,sc.coastA),nb=near(px,py,sc.coastB),da=na.d*sc.scale,db=nb.d*sc.scale,eq=Math.abs(da-db)<5;
+    pline([[px,py],[na.x,na.y]],'#2f5f8a',2.5,[5,4]);pline([[px,py],[nb.x,nb.y]],'#a85a2a',2.5,[5,4]);
+    ctx.beginPath();ctx.arc(px,py,13,0,7);ctx.fillStyle=eq?'#1b9e6a':'#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+    text(`${Math.round(da)} 浬`,(px+na.x)/2,(py+na.y)/2-14,14,'#1f3d57','rgba(255,255,255,.85)');text(`${Math.round(db)} 浬`,(px+nb.x)/2,(py+nb.y)/2-14,14,'#6a3a14','rgba(255,255,255,.85)')}
+  if(view.after)view.after();text(sc.nameA||'甲國',...sc.labA,22,'#1f3d57');text(sc.nameB||'乙國',...sc.labB,22,'#6a3a14');if(sc.isl&&sc.islName!=='')text('乙國小島',302,345,13,'#6a3a14','rgba(255,255,255,.75)');
+  if(sc.noScale)return;  const bar=50/sc.scale,bx=W-20-bar;ctx.fillStyle='#1b2a35';ctx.fillRect(bx,H-24,bar,4);ctx.font='13px "Noto Sans TC",sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('50 浬',bx,H-28)}
+function legend(items){$('#legend').innerHTML=items.map(([c,t,ty])=>{ty=ty||(/線/.test(t)?((c==='#7d8d98'||c==='#555'||(c==='#ff7a59'&&!/可拖曳/.test(t)))?'dash':'line'):/點/.test(t)?'dot':'area');
+  const st=ty==='area'?`background:linear-gradient(${c},${c}),#d6ebf5;border:1px solid rgba(0,0,0,.25)`:ty==='dot'?`background:${c};border-radius:50%;width:12px;height:12px;border:2px solid #fff`:`background:#d6ebf5 linear-gradient(90deg,${c} ${ty==='dash'?'0 55%,transparent 55% 100%':'0 100%'}) left center/${ty==='dash'?'9px':'100%'} 4px repeat-x;width:26px`;
+  return `<span><i style="${st}"></i>${t}</span>`}).join('')}
+function bars(rows){return rows.map(([l,a,b,v])=>`<div class="stat"><span>${l}</span><div class="bar"><span style="width:${pct(a,b)}%"></span><span style="width:${100-pct(a,b)}%"></span></div><span class="num">${v}</span></div>`).join('')}
+
+/* ---------- units ---------- */
+const P=$('#panel');let unit=0,st={};
+const UNITS=[
+{tab:'基礎 基線與基點',t:'基線與基點',build(){
+  const c=st.bl=st.bl||{step:1,mode:'normal',sel:new Set(BL_PRESET),q:null,cmp:'mine'};
+  load(BL);if(!BL_D0)blPre();
+  $('#mapNote').textContent=c.step===3?'示意海圖：地形為虛構，模擬類似挪威北部的島礁海岸（skjærgaard），不是實際海岸。':'示意海圖，國名與地形皆為虛構。';
+  const L=c.mode==='normal'?[]:c.mode==='straight'?blLine(new Set(BL_PRESET)):blLine(c.sel);
+  const F=blField(L),F0=blField([]),A=blArea(F),A0=blArea(F0),chk=blCheck(L);
+  const nm=v=>v.toLocaleString();
+  const drawBase=(o={})=>{
+    cells(k=>BL_LAND[k]||Number.isNaN(F.d[k])?null:F.iw[k]?'rgba(31,61,87,.45)':F.d[k]<=BL_TS?'rgba(47,127,192,.28)':null);
+    if(L.length>1)contour(F0.d.map(v=>v-BL_TS),'#7d8d98',2,[6,5]);
+
+    contour(F.d.map(v=>v-BL_TS),'#1f3d57',2.5);
+    BL_SKP.forEach(p=>poly(p,'#c9d7b4','#55654a',1.2));
+    if(L.length>1){chk.forEach(s=>pline([s.a,s.b],s.bad&&o.warn?'#d9534f':'#c2185b',3.5))}
+    if(o.cand)BL_CAND.forEach((p,i)=>{const on=c.sel.has(i);ctx.beginPath();ctx.arc(p.x,p.y,on?8:6,0,7);ctx.fillStyle=on?'#c2185b':'#fff';ctx.fill();ctx.strokeStyle='#c2185b';ctx.lineWidth=2;ctx.stroke()});
+    text('外海',450,500,18,'rgba(27,42,53,.5)')};
+  const steps=['1 什麼是基線','2 動手畫基線','3 判例：英挪漁業案','4 基點與劃界'];
+  let html=`<p class="kicker">基礎篇 1 / 2</p><h2>基線與基點：權利從哪裡量起</h2><div class="seg" id="blSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}">${t}</button>`).join('')}</div>`;
+  const modeBar=`<div class="seg" id="blMode">${[['normal','正常基線（低潮線）'],['straight','直線基線（範例）'],['mine','自己選基點']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${c.mode===k}">${t}</button>`).join('')}</div>`;
+  const areaTxt=`<div class="card"><p><b>內水</b>：約 ${nm(A.iw)} 平方浬　<b>領海</b>：約 ${nm(A.ts)} 平方浬</p>${L.length>1?`<p class="mute">和正常基線相比，內水增加約 ${nm(A.iw-A0.iw)} 平方浬；領海外界線（深色實線）比原本的外界線（灰色虛線）往外推。</p>`:''}</div>`;
+  if(c.step===1){view={after:()=>drawBase()};legend([['rgba(31,61,87,.45)','內水'],['rgba(47,127,192,.28)','領海（12 浬）'],['#1f3d57','領海外界線']]);
+    html+=`<p>所有海域的寬度都從<b>基線</b>量起：領海 12 浬、鄰接區 24 浬、專屬經濟海域 200 浬。基線向陸一側是<b>內水</b>，向海一側才是領海。</p>
+    <div class="card"><p><b>正常基線</b>（第5條）：沿岸低潮線，以沿海國官方承認的大比例尺海圖為準。</p>
+    <p><b>直線基線</b>（第7條）：海岸線極為曲折，或緊接海岸有一系列島嶼時，可以連接適當的點劃直線基線。條件是：</p>
+    <p>1. 不能在明顯程度上偏離海岸的一般方向；<br>2. 基線內的海域必須和陸地領土充分接近，足以受內水制度支配；<br>3. 可以考慮當地長期慣例所證明的特有經濟利益（第7條第5項）。</p>
+    <p class="mute">海圖只畫出甲國一側的海域；靠近陸地邊界的海域屬於兩國之間的劃界問題（第 4 步）。</p>
+    <p class="mute">直線基線把原本不是內水的海域圈成內水時，外國船舶在那裡仍享有無害通過權（第8條第2項）。</p></div>
+    <div class="card task"><h3>想一想</h3><p>海圖上的海岸布滿峽灣與外緣島礁。照低潮線量 12 浬，領海外界線會是什麼樣子？船長在海上要怎麼判斷自己是否進入了領海？</p></div>
+    <div class="pager"><span></span><button class="primary" id="blNext">動手畫基線 →</button></div>`}
+  if(c.step===2){view={after:()=>drawBase({cand:c.mode==='mine',warn:true})};
+    legend([['rgba(31,61,87,.45)','內水'],['rgba(47,127,192,.28)','領海'],['#c2185b','直線基線'],['#d9534f','可能偏離海岸一般方向','line'],['#7d8d98','正常基線的領海外界線']]);
+    html+=`<p>切換三種基線，看內水與領海怎麼變。選「自己選基點」時，點海圖上的圓點加入或移除基點。</p>${modeBar}${areaTxt}
+    ${L.length>1?`<h3>各段直線基線</h3><table style="width:100%;border-collapse:collapse">${chk.map((s,i)=>`<tr><td>第 ${i+1} 段</td><td>${s.len.toFixed(1)} 浬</td><td class="${s.bad?'warn':'good'}">${s.bad?`偏離 ${Math.round(s.ang)}°，可能明顯偏離海岸一般方向`:`偏離 ${Math.round(s.ang)}°`}</td></tr>`).join('')}</table>
+    <p class="mute">「海岸一般方向」以兩端點連線示意，25° 只是本工具的提示門檻。第7條和判決都沒有固定的角度或長度上限，要看個案的海岸。</p>`:''}
+    <div class="card task"><h3>試試看</h3><p>選「自己選基點」，只留下最外緣的 3、4 個點。內水會增加多少？哪幾段開始變成紅色？如果你是鄰國的漁民，會接受這樣的基線嗎？</p></div>
+    <div class="pager"><button id="blBack">← 什麼是基線</button><button class="primary" id="blNext">看判例：英挪漁業案 →</button></div>`}
+  if(c.step===3){view={after:()=>drawBase({warn:false})};if(c.mode==='normal'){c.mode='straight';return UNITS[unit].build()}
+    legend([['rgba(31,61,87,.45)','內水'],['#c2185b','直線基線（示意）']]);
+    const Q=[['a','是普遍的國際法規則，挪威必須遵守'],['b','不是普遍的國際法規則，而且挪威一向反對把它適用在自己的海岸'],['c','只適用於大陸礁層，與領海無關']];
+    html+=`<div class="card"><p><b>英挪漁業案</b>（英國訴挪威，國際法院，1951 年 12 月 18 日判決）</p>
+    <p><b>案情</b>：挪威北部海岸布滿島嶼、小島與礁石，形成一道連續的「岩石壁壘」（skjærgaard），陸地與海洋沒有清楚的分界。挪威以 1935 年 7 月 12 日敕令，連接外緣各點劃設直線基線，再往外量 4 浬作為漁業區。英國承認 4 浬的寬度，爭的是基線怎麼畫。1948、1949 年大量英國拖網漁船遭逮捕與判罪，英國因此起訴。</p>
+    <p><b>英國主張</b>：基線應沿低潮線；灣口超過 10 浬不能劃直線。</p></div>
+    <div class="card task"><h3>先猜猜看</h3><p>英國主張的「10 浬灣口規則」，法院怎麼看？</p>${Q.map(([k,t])=>`<label style="display:flex;gap:8px;margin:6px 0"><input type="radio" name="blq" value="${k}" ${c.q===k?'checked':''} style="width:20px;height:20px;flex:none">${t}</label>`).join('')}
+    ${c.q?`<p class="${c.q==='b'?'good':'warn'}">${c.q==='b'?'答對了。':'不是這樣。'}法院認為，10 浬規則雖然有些國家採用，但其他國家採用不同長度，它沒有取得普遍國際法規則的地位；而且挪威一向反對把它適用在自己的海岸。</p>`:''}</div>
+    ${c.q?`<div class="card"><p><b>法院怎麼判</b>：敕令採用的劃界方法不違反國際法（10 票對 2 票）；敕令劃定的基線本身也不違反國際法（8 票對 4 票）。</p>
+    <p><b>法院提出的標準</b>：基線不得在明顯程度上偏離海岸的一般方向；某些海域和陸地構造的關係特別密切；當地經濟利益的真實性與重要性，若有長期慣例清楚證明，也可以考慮。</p>
+    <p><b>為什麼可以對抗英國</b>：挪威的制度可以追溯到 1812 年的敕令並長期一致適用，國際社會普遍容忍；英國直到 1933 年才正式抗議。</p>
+    <p><b>後續</b>：這些標準後來寫進 1958 年《領海及鄰接區公約》第4條，再成為《聯合國海洋法公約》第7條。</p></div>`:''}
+    <p class="mute">資料來源：國際法院 1951 年 12 月 18 日判決及判決摘要；<a href="https://www.icj-cij.org/case/5" target="_blank" rel="noopener">國際法院案件頁面</a>。海圖為虛構的示意海岸，不是挪威的實際基線。</p>
+    <div class="pager"><button id="blBack">← 動手畫基線</button><button class="primary" id="blNext">基點與劃界 →</button></div>`}
+  if(c.step===4){
+    const Lm=c.cmp==='preset'?blLine(new Set(BL_PRESET)):blLine(c.sel);
+    const dB=k=>pre.dB[k];
+    const g0=fill(k=>BL_LAND[k]?NaN:BL_D0[k]-dB(k));
+    const gm=fill(k=>{if(BL_LAND[k])return NaN;const x=(k%NX)*S,y=Math.floor(k/NX)*S;return(Lm.length>1?Math.min(BL_D0[k],dist(x,y,Lm)):BL_D0[k])-dB(k)});
+    G=gm;GEQ=g0;const s0=stats(g0),s1=stats(gm);
+    view={regions:true,eq:true,line:true,after:()=>{BL_SKP.forEach(p=>poly(p,'#c9d7b4','#55654a',1.2));if(Lm.length>1)pline(Lm,'#c2185b',3)}};
+    legend([[CA,'甲國海域'],[CB,'乙國海域'],['#7d8d98','以正常基線畫的等距線'],['#1b2a35','以直線基線畫的等距線'],['#c2185b','甲國直線基線']]);
+    html+=`<p>乙國是甲國的鄰國。如果用甲國的直線基線當作劃界的基點，等距線會怎麼移動？</p>
+    <div class="seg" id="blCmp">${[['preset','範例直線基線'],['mine','你在第 2 步選的基點']].map(([k,t])=>`<button data-c="${k}" aria-pressed="${c.cmp===k}">${t}</button>`).join('')}</div>
+    ${bars([['正常基線',s0.a,s0.b,`甲國 ${pct(s0.a,s0.b)}%`],['直線基線',s1.a,s1.b,`甲國 ${pct(s1.a,s1.b)}%`]])}
+    <p>${Math.abs(pct(s1.a,s1.b)-pct(s0.a,s0.b))<=2?'兩條等距線幾乎重疊。':'兩條等距線明顯不同。'}相鄰國家之間的等距線，主要受<b>靠近陸地邊界終點</b>的基點影響；離邊界很遠的基點再往外推，對這條界線的作用很小。試著回到第 2 步，增減靠近乙國那一端的基點，再回來比較。</p>
+    <div class="card"><p><b>重點</b>：基線是沿海國單方劃設的，但劃界時，國際裁判機構不一定採用當事國的基點。例如孟加拉／緬甸案中，國際海洋法法庭表示不受當事國所提基點的拘束，並自行選定基點（第264段）。</p></div>
+    <div class="card"><p><b>延伸案例卡：直線基線被否定</b></p><p>尼加拉瓜訴哥倫比亞（國際法院，2022 年 4 月 21 日判決）：哥倫比亞反訴主張，尼加拉瓜 2013 年第 33 號法令（2018 年修正）劃設的直線基線，把內水與海域推得太遠。法院認定這些直線基線不符合習慣國際法（12 票對 3 票）。<a href="https://www.icj-cij.org/case/155" target="_blank" rel="noopener">國際法院案件頁面</a></p>
+    <p class="mute">之後會再遇到：黑海案、孟加拉／緬甸案的「判例」單元，都可以看到法庭怎麼選基點。</p></div>
+    <details open><summary>反思問題</summary><p>1. 英挪漁業案承認了挪威的直線基線，2022 年的判決卻否定尼加拉瓜的直線基線。你覺得關鍵差異可能在哪裡？</p><p>2. 如果一國的直線基線不合法，鄰國除了抗議，還可以怎麼做？</p></details>
+    <div class="pager"><button id="blBack">← 判例：英挪漁業案</button><button class="primary" id="next">基礎篇 2：海域權利 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#blSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#blNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#blBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  document.querySelectorAll('#blMode button').forEach(b=>b.onclick=()=>{c.mode=b.dataset.m;UNITS[unit].build();draw()});
+  document.querySelectorAll('#blCmp button').forEach(b=>b.onclick=()=>{c.cmp=b.dataset.c;UNITS[unit].build();draw()});
+  document.querySelectorAll('input[name=blq]').forEach(r=>r.onchange=()=>{c.q=r.value;UNITS[unit].build();draw()});
+  if(c.step===2&&c.mode==='mine'){
+    drag.hit=(x,y)=>{let bi=-1,bd=16;BL_CAND.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;bi=i}});return bi>=0?(drag.idx=bi,true):false};
+    drag.onMove=null;drag.onUp=()=>{const i=drag.idx;c.sel.has(i)?c.sel.delete(i):c.sel.add(i);UNITS[unit].build();draw()}}
+  else{drag.hit=null;drag.onUp=null}
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+}},
+
+{tab:'基礎 海域權利',t:'海域權利的範圍',build(){
+  const c=st.en=st.en||{step:1,qa:{},gap:300,ecs:true,rule:false,sh:0};
+  const QS=[
+   ['q1','沿海國對大陸礁層的權利，需要先宣告或實際占領才成立嗎？',[['a','需要，要先發布宣告'],['b','不需要，權利不取決於占領或明文宣告'],['c','需要，要在海床上設置設施']],'b','第77條第3項：沿海國對大陸礁層的權利，不取決於有效或象徵的占領，也不取決於任何明文公告。專屬經濟海域則要由沿海國主張設立。'],
+   ['q2','專屬經濟海域和大陸礁層管轄的空間有什麼不同？',[['a','兩者完全相同'],['b','專屬經濟海域包括上覆水域、海床和底土；大陸礁層只有海床和底土'],['c','大陸礁層包括上覆水域，專屬經濟海域只有海床']],'b','第56條：專屬經濟海域的主權權利涵蓋上覆水域、海床及其底土。第76、77條：大陸礁層是海床和底土。所以兩者可能分屬兩國，孟加拉／緬甸案的「灰色區域」就是例子。'],
+   ['q3','大陸礁層可以延伸到 200 浬以外嗎？',[['a','不行，一律以 200 浬為限'],['b','可以，依第76條，大陸邊外緣超過 200 浬時，可以延伸到大陸邊外緣，但有上限'],['c','可以，而且沒有任何上限']],'b','第76條：大陸邊外緣超過 200 浬時，大陸礁層可延伸到大陸邊外緣，但不超過 350 浬，或不超過 2,500 公尺等深線外 100 浬（第5項）。外部界限要參考大陸礁層界限委員會的建議劃定（第8項）。']];
+  const allOK=QS.every(q=>c.qa[q[0]]===q[3]);
+  $('#mapNote').textContent='示意海圖，國名與地形皆為虛構。';
+  const steps=['1 先備知識','2 權利怎麼重疊','3 判例：利比亞／馬爾他','4 判例：外大陸礁層（2023）'];
+  let html=`<p class="kicker">基礎篇 2 / 2</p><h2>海域權利的範圍：權利量到哪裡</h2><div class="seg" id="enSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=1&&!allOK?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const enView=()=>{const R=c.ecs?350:200;
+    view={before:()=>cells(k=>{if(pre.land[k])return null;const a=pre.dA[k]*EN_S,b=pre.dB[k]*EN_S,A=a<=200,B=b<=200,Bx=c.ecs&&!B&&b<=R;
+      if(A&&B)return'rgba(140,80,190,.45)';if(A&&Bx)return c.rule?CA:'rgba(200,40,40,.45)';if(A)return CA;if(B)return CB;if(Bx)return'rgba(224,122,63,.15)';return null}),
+     after:()=>{[12,24,200].forEach(r=>{contour(fill(k=>pre.dA[k]*EN_S-r),'#2f5f8a',r===200?2:1,r===200?[]:[4,4]);contour(fill(k=>pre.dB[k]*EN_S-r),'#a85a2a',r===200?2:1,r===200?[]:[4,4])});
+       if(c.ecs)contour(fill(k=>c.rule&&pre.dA[k]*EN_S<=200?NaN:pre.dB[k]*EN_S-R),'#a85a2a',2,[10,6])}}};
+  if(c.step===1){load(enScen(300));view={};$('#mapNote').textContent='示意海圖，國名與地形皆為虛構。';
+    enView();legend([[CA,'甲國 200 浬'],[CB,'乙國 200 浬'],['rgba(140,80,190,.45)','重疊']]);
+    html+=`<p>劃界處理的是兩國「權利重疊」的海域。開始之前，先確認三件劃界一定會用到的事。三題都答對，才會打開後面的步驟。</p>
+    <div class="card"><p><b>各海域從基線量起</b>：領海 12 浬（第3條）、鄰接區 24 浬（第33條）、專屬經濟海域 200 浬（第57條）。大陸礁層至少到 200 浬，大陸邊外緣更遠時可以再延伸（第76條）。</p>
+    <p class="mute">想先看立體的海域分層，可以用「透視海洋法」：<a href="https://onlinentou-glitch.github.io/los-ar/" target="_blank" rel="noopener">onlinentou-glitch.github.io/los-ar</a></p></div>
+    ${QS.map(([id,q,opts,ans,ex])=>`<div class="card task"><h3>${q}</h3>${opts.map(([k,t])=>`<label style="display:flex;gap:8px;margin:6px 0"><input type="radio" name="${id}" value="${k}" ${c.qa[id]===k?'checked':''} style="width:20px;height:20px;flex:none">${t}</label>`).join('')}
+      ${c.qa[id]?`<p class="${c.qa[id]===ans?'good':'warn'}">${c.qa[id]===ans?'答對了。':'再想想。'}${c.qa[id]===ans?ex:''}</p>`:''}</div>`).join('')}
+    <div class="card"><p><b>單一海洋界線</b>：專屬經濟海域和大陸礁層的劃界分別規定在第74條和第83條，但實務上當事國常請求劃一條同時適用兩者的界線，前面三個判例都是這樣。</p></div>
+    <div class="pager"><span></span><button class="primary" id="enNext" ${allOK?'':'disabled'}>${allOK?'權利怎麼重疊 →':'三題都答對後繼續'}</button></div>`}
+  if(c.step===2){load(enScen(c.gap));enView();
+    legend([[CA,'甲國 200 浬'],[CB,'乙國 200 浬'],['rgba(140,80,190,.45)','200 浬重疊'],['rgba(224,122,63,.15)','乙國外大陸礁層'],['rgba(200,40,40,.45)','乙國外大陸礁層進入甲國 200 浬']]);
+    let ov=0,ex=0;for(let k=0;k<pre.dA.length;k++){if(pre.land[k])continue;const a=pre.dA[k]*EN_S,b=pre.dB[k]*EN_S;if(a<=200&&b<=200)ov++;else if(c.ecs&&a<=200&&b>200&&b<=350)ex++}
+    html+=`<p>甲乙兩國海岸相向。拉動滑桿改變兩岸距離，看兩國的權利從哪裡開始重疊。細虛線是 12 浬、24 浬，實線是 200 浬。</p>
+    <h3>兩岸距離：${c.gap} 浬</h3><input type="range" id="enGap" min="150" max="520" step="10" value="${c.gap}">
+    <div class="seg" id="enEcs"><button data-v="1" aria-pressed="${c.ecs}">乙國的大陸邊延伸到 350 浬</button><button data-v="0" aria-pressed="${!c.ecs}">乙國沒有外大陸礁層</button></div>
+    <div class="card"><p>200 浬重疊：${ov?`約 ${nm2(ov,EN_S).toLocaleString()} 平方浬，需要劃界。`:'沒有。'}</p>${c.ecs?`<p>乙國外大陸礁層進入甲國 200 浬：${ex?`約 ${nm2(ex,EN_S).toLocaleString()} 平方浬（紅色）。`:'沒有。'}</p>`:''}</div>
+    <div class="card task"><h3>試試看</h3><p>1. 兩岸距離小於多少浬時，200 浬開始重疊？<br>2. 選「乙國的大陸邊延伸到 350 浬」，把距離拉到 400 浬以上。紅色區域裡，甲國有 200 浬內的大陸礁層，乙國主張自然延伸的外大陸礁層。這算不算「權利重疊」、需不需要劃界？第 4 步的判決會回答。</p></div>
+    <div class="pager"><button id="enBack">← 先備知識</button><button class="primary" id="enNext">判例：利比亞／馬爾他 →</button></div>`}
+  if(c.step===3){load(LM);$('#mapNote').textContent='判例單元：國名為真實國家；海岸線為示意，界線依判決描述繪製。';
+    const g0=fill(k=>pre.dA[k]-pre.dB[k]),sh=c.sh/60*LM_DEG;
+    G=fill(k=>{const i=k%NX,j=Math.floor(k/NX),yy=j*S+sh,j0=Math.floor(yy/S),t=yy/S-j0;if(j0<0||j0+1>=NY)return g0[k];const a=g0[j0*NX+i],b=g0[(j0+1)*NX+i];return Number.isNaN(a)||Number.isNaN(b)?g0[k]:a+(b-a)*t});
+    const inStrip=k=>{const x=(k%NX)*S;return x>=LM_X1&&x<=LM_X2};
+    const yM=LM_MT.reduce((m,p)=>m+p[1],0)/LM_MT.length;let a=0,b=0;for(let k=0;k<G.length;k++){if(!inStrip(k)||Number.isNaN(G[k])||Math.floor(k/NX)*S<yM)continue;G[k]>0?b++:a++}
+    const Gs=G.map((v,k)=>inStrip(k)?v:NaN);
+    view={before:()=>{cells(k=>Number.isNaN(Gs[k])?null:Gs[k]>0?CB:CA);if(c.sh)contour(g0.map((v,k)=>inStrip(k)?v:NaN),'#7d8d98',2,[8,6])},
+      after:()=>{poly(LM_SI,'#b9bec2','#7a7f83',1.5);contour(Gs,'#1b2a35',3.5);pline([[LM_X1,0],[LM_X1,600]],'#555',1.5,[3,5]);pline([[LM_X2,0],[LM_X2,600]],'#555',1.5,[3,5]);
+        const yc=plm([34.5,0])[1];ctx.beginPath();ctx.arc(LM_X2,yc,6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#1b2a35';ctx.lineWidth=2;ctx.stroke();text("判決：約北緯 34°30'",LM_X2+80,yc,12,'#1b2a35','rgba(255,255,255,.85)');
+        text("東經 13°50'",LM_X1,18,11,'#333','rgba(255,255,255,.8)');text("東經 15°10'",LM_X2,18,11,'#333','rgba(255,255,255,.8)');text('義大利（西西里）',150,30,13,'#3a3a3a');text('突尼西亞',60,330,13,'#3a3a3a')}};
+    legend([[CA,'馬爾他'],[CB,'利比亞'],['#7d8d98','中間線'],['#1b2a35','往北移動後的界線'],['#555','判決的適用範圍（經線）']]);
+    html+=`<div class="card"><p><b>利比亞／馬爾他大陸礁層案</b>（國際法院，1985 年 6 月 3 日判決）</p>
+    <p><b>利比亞</b>：大陸礁層是陸地的自然延伸；兩國之間有一條「裂谷帶」，把兩塊大陸分開，界線應沿著它走。</p>
+    <p><b>馬爾他</b>：大陸礁層的權利已經改以「距離海岸多遠」來界定，所以應從等距線出發。</p>
+    <p><b>範圍</b>：義大利的權利不受影響，所以法院只處理東經 13°50' 到 15°10' 之間的海域（虛線）。</p></div>
+    <h3>把中間線往北移：${c.sh}'</h3><input type="range" id="enSh" min="0" max="24" step="1" value="${c.sh}">
+    ${bars([['海岸長度',24,192,'1 : 8'],['兩岸間面積',a,b,`1 : ${a?(b/a).toFixed(1):'–'}`]])}
+    <p class="mute">藍色是馬爾他、橘色是利比亞。海岸長度：馬爾他 24 浬、利比亞 192 浬。面積只計算兩岸之間、兩條經線之內的示意海圖面積。</p>
+    <div class="card task"><h3>試試看</h3><p>兩國海岸長度差了 8 倍。你認為中間線該往北移多少？移完之後，面積比要接近 1：8 嗎？</p></div>
+    <details ${c.sh>0?'open':''}><summary>法院怎麼判（14 票對 3 票）</summary>
+    <p>1. <b>距離標準</b>：法院認為，距離標準現在同時適用於大陸礁層和專屬經濟海域；自然延伸和距離不是對立的，而是互補的。兩岸距離不到 400 浬時，地質或地球物理因素沒有角色，所以裂谷帶的主張不成立。</p>
+    <p>2. <b>兩種海域的關係</b>：兩者在現代法上相互連結，沒有對應的大陸礁層，就不會有專屬經濟海域。</p>
+    <p>3. <b>海岸長度懸殊</b>：馬爾他海岸 24 浬、利比亞 192 浬，差距明顯，構成調整的理由。法院把中間線往北移 18'，在東經 15°10' 交於約北緯 34°30'。北移的上限是假設馬爾他不存在時，利比亞與西西里之間中間線的位置（約 24'），法院取了大約三分之二。</p>
+    <p>4. <b>比例</b>：比例只是檢驗是否公平的因素，不是獨立的規則；法院認為沒有明顯不成比例。</p></details>
+    <p class="mute">資料來源：國際法院 1985 年 6 月 3 日判決、判決摘要及新聞稿 No. 85/11；<a href="https://www.icj-cij.org/case/68" target="_blank" rel="noopener">國際法院案件頁面</a>。海岸線為示意，面積是本示意海圖的估算，不是判決數字。</p>
+    <div class="pager"><button id="enBack">← 權利怎麼重疊</button><button class="primary" id="enNext">判例：外大陸礁層（2023）→</button></div>`}
+  if(c.step===4){load(enScen(440));c.ecs=true;$('#mapNote').textContent='示意海圖：以甲國、乙國代表當事國，地形為虛構。';enView();
+    legend([[CA,'甲國（哥倫比亞的位置）200 浬'],[CB,'乙國（尼加拉瓜的位置）200 浬'],['rgba(224,122,63,.15)','乙國外大陸礁層'],['rgba(200,40,40,.45)','乙國主張的外大陸礁層進入甲國 200 浬']]);
+    html+=`<div class="card"><p><b>尼加拉瓜訴哥倫比亞：200 浬外大陸礁層劃界問題</b>（國際法院，2023 年 7 月 13 日判決）</p>
+    <p><b>案情</b>：尼加拉瓜主張，它距本國海岸 200 浬以外的大陸礁層，延伸進哥倫比亞本土及聖安德烈斯、普羅維登西亞群島的 200 浬內，因此兩國權利重疊，請法院劃界。哥倫比亞不是《聯合國海洋法公約》締約國，所以適用習慣國際法。</p>
+    <p><b>法院先問</b>：依習慣國際法，一國 200 浬外的大陸礁層權利，可以延伸到另一國基線起 200 浬以內嗎？</p></div>
+    <div class="seg" id="enRule"><button data-v="0" aria-pressed="${!c.rule}">尼加拉瓜的主張</button><button data-v="1" aria-pressed="${c.rule}">法院的判決</button></div>
+    ${c.rule?`<div class="card"><p><b>法院的答案：不可以。</b>各國在主張外大陸礁層時，普遍沒有延伸到他國 200 浬內，這樣的國家實踐相當普遍且一致，可以視為法律確信的表現。因此，一國 200 浬外的大陸礁層，不能延伸到另一國基線起 200 浬以內。</p>
+    <p>既然兩國權利沒有重疊，就沒有可以劃界的區域。尼加拉瓜的請求全部不予支持：前兩項 13 票對 4 票，關於塞拉尼亞、新浦礁兩地物的第三項 12 票對 5 票。</p></div>`:`<p>紅色區域是尼加拉瓜主張需要劃界的地方。切換到「法院的判決」看看結果。</p>`}
+    <details><summary>反思問題</summary><p>1. 對照第 2 步：紅色區域在判決之後算是誰的？「權利重疊」為什麼是劃界的第一步？</p><p>2. 利比亞／馬爾他案說 400 浬以內不看地質；2023 年的判決又說外大陸礁層不能進入他國 200 浬。兩個判決都在強化哪一種標準？</p></details>
+    <p class="mute">資料來源：國際法院 2023 年 7 月 13 日判決、判決摘要及新聞稿；<a href="https://www.icj-cij.org/case/154" target="_blank" rel="noopener">國際法院案件頁面</a>。海圖以甲乙兩國示意，不是兩國的實際位置。</p>
+    <div class="pager"><button id="enBack">← 判例：利比亞／馬爾他</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#enSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#enNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#enBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  QS.forEach(([id])=>document.querySelectorAll(`input[name=${id}]`).forEach(r=>r.onchange=()=>{c.qa[id]=r.value;UNITS[unit].build();draw()}));
+  if($('#enGap')){$('#enGap').oninput=e=>{c.gap=+e.target.value;$('#enGap').previousElementSibling.textContent=`兩岸距離：${c.gap} 浬`;load(enScen(c.gap));draw()};$('#enGap').onchange=()=>{UNITS[unit].build();draw()}}
+  document.querySelectorAll('#enEcs button').forEach(b=>b.onclick=()=>{c.ecs=b.dataset.v==='1';UNITS[unit].build();draw()});
+  document.querySelectorAll('#enRule button').forEach(b=>b.onclick=()=>{c.rule=b.dataset.v==='1';UNITS[unit].build();draw()});
+  if($('#enSh')){$('#enSh').onchange=e=>{c.sh=+e.target.value;UNITS[unit].build();draw()}}
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+}},
+
+{tab:'1 重疊的主張',t:'重疊的主張',build(){st.gap=st.gap??320;load(oppWide(st.gap));view={claims:true};legend([[CA,'只有甲國主張'],[CB,'只有乙國主張'],['rgba(140,80,190,.45)','兩國主張重疊']]);
+  P.innerHTML=head(1,'重疊的主張：為什麼需要劃界')+`<p>每個國家都可以從基線起主張 200 浬的專屬經濟海域。兩國海岸距離不夠遠時，主張就會重疊，這時才需要「劃界」。</p>
+  <p>《聯合國海洋法公約》第74條、第83條規定，海岸相向或相鄰國家間的專屬經濟海域與大陸礁層界限，應以協議劃定，以達成公平解決。</p>
+  <h3>兩岸距離：<span id="gapTxt"></span></h3><input type="range" id="gap" min="200" max="760" step="10" value="${st.gap}">
+  <div class="card task"><h3>試試看</h3><p>拉動滑桿，找出兩岸距離大於多少浬時，紫色的重疊區域會完全消失。</p><p id="u1fb" class="mute"></p></div>
+  <details><summary>想一想</summary><p>如果重疊區域裡有豐富的漁場，兩國在劃界之前可能會發生什麼事？</p></details>`+pager();
+  const upd=()=>{$('#gapTxt').textContent=`${st.gap} 浬`;let ov=0;for(let k=0;k<pre.dA.length;k++)if(!pre.land[k]&&pre.dA[k]<=200&&pre.dB[k]<=200)ov++;$('#u1fb').innerHTML=ov?`目前重疊約 ${nm2(ov,1).toLocaleString()} 平方浬。`:`<span class="good">重疊消失了。</span>兩岸距離超過 400 浬（200＋200）時，兩國的專屬經濟海域不再重疊。`};
+  $('#gap').oninput=e=>{st.gap=+e.target.value;load(oppWide(st.gap));upd();draw()};upd()}},
+{tab:'2 等距線與中間線',t:'等距線與中間線',build(){st.eqm=st.eqm||'opp';const opp=st.eqm==='opp';load(opp?OPP_EQ:adj('straight'));
+  st.found=st.found||{opp:[],adj:[]};if(Array.isArray(st.found))st.found={opp:st.found,adj:[]};const F=st.found[st.eqm];
+  st.probe=st.probe||{};st.probe[st.eqm]=st.probe[st.eqm]||(opp?[450,300]:[250,330]);const pr=st.probe[st.eqm];
+  GEQ=fill(k=>pre.dA[k]-pre.dB[k]);G=GEQ;
+  view={probe:pr,found:F,line:F.length>=3,regions:F.length>=3};legend([['#ff7a59','可拖曳的測量點'],['#1b9e6a','找到的等距點'],['#1b2a35',opp?'中間線':'等距線']]);
+  P.innerHTML=head(2,'等距線與中間線：劃界的起點')+`<p>線上每一點，到兩國基線最近點的距離都相等。它是最直覺的劃界方式，也常是劃界的起點。</p>
+  <div class="seg" id="eqm"><button data-m="opp" aria-pressed="${opp}">海岸相向</button><button data-m="adj" aria-pressed="${!opp}">海岸相鄰</button></div>
+  <div class="card task"><h3>試試看</h3><p>在海圖上拖曳橘色的測量點。當它到兩岸的距離相等（相差 5 浬以內）時會變成綠色，放開就記下一個點。找到 3 個點後，${opp?'中間線':'等距線'}會自動畫出來。兩種海岸都試試看。</p><p id="u2fb" class="mute"></p>
+  <div class="seg"><button id="u2reset">重新開始</button></div></div>
+  <div class="card"><h3>等距線和中間線有什麼不同？</h3>
+  <p><b>畫法相同</b>：兩者都是「每一點到兩國基線最近點距離相等」的線，幾何上沒有差別。</p>
+  <p><b>用語的區別來自 1958 年《大陸礁層公約》第6條</b>：海岸相向時，界線為「中間線」（第1項）；海岸相鄰時，適用「等距原則」（第2項）。所以學理上常把相向國家之間的線稱為中間線，相鄰國家之間的線稱為等距線；「等距線」也常作為兩者的總稱。</p>
+  <p><b>領海</b>：《聯合國海洋法公約》第15條不分相向或相鄰，一律稱「中間線」，並定義為每一點到兩國基線最近點距離相等的線；有協議、歷史性所有權或其他特殊情況時除外。我國《領海及鄰接區法》第6條則稱「等距中線」，同樣適用於相鄰或相向國家，有協議者從其協議。</p>
+  <p><b>專屬經濟海域與大陸礁層</b>：第74條、第83條沒有指定任何方法，只要求以協議劃定，以達成公平解決。國際裁判實務通常先畫暫定等距線（中間線），再依相關情況調整（概念篇 5）。</p></div>
+  <details><summary>想一想</summary><p>等距線看起來很「公平」。但在什麼情況下，它可能反而不公平？（概念篇 3 會看到）</p></details>`+pager();
+  const fb=()=>{$('#u2fb').innerHTML=F.length>=3?`<span class="good">完成！</span>你找到的點都落在${opp?'中間線':'等距線'}上。`:`已找到 ${F.length} / 3 個點。`};fb();
+  document.querySelectorAll('#eqm button').forEach(b=>b.onclick=()=>{st.eqm=b.dataset.m;UNITS[unit].build();if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1);draw()});
+  $('#u2reset').onclick=()=>{st.found[st.eqm]=[];UNITS[unit].build();if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1);draw()};
+  drag.onMove=(x,y)=>{pr[0]=x;pr[1]=y;view.probe=pr;draw()};
+  drag.onUp=()=>{const[x,y]=pr,d=Math.abs(near(x,y,sc.coastA).d-near(x,y,sc.coastB).d)*sc.scale;if(d<5&&F.length<3&&!F.some(([a,b])=>Math.hypot(a-x,b-y)<40)){F.push([x,y]);if(F.length===3){UNITS[unit].build();if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1)}else fb();draw()}};
+  drag.hit=(x,y)=>Math.hypot(x-pr[0],y-pr[1])<40}},
+{tab:'3 海岸形狀',t:'海岸形狀',build(){st.coast=st.coast||'straight';load(adj(st.coast));G=fill(k=>pre.dA[k]-pre.dB[k]);view={regions:true,line:true};legend([[CA,'甲國海域'],[CB,'乙國海域'],['#1b2a35','等距線']]);
+  const s=stats(G);P.innerHTML=head(3,'海岸形狀：等距線的偏斜')+`<p>等距線只看「最近的海岸點」。所以海岸上凸出的半島、內凹的海灣，都會讓等距線偏向一方，使另一國的海岸往外延伸的空間被「截斷」。</p>
+  <h3>乙國的海岸</h3><div class="seg" id="cseg">${[['straight','平直'],['cape','靠近邊界有半島'],['bay','海岸內凹']].map(([k,t])=>`<button data-c="${k}" aria-pressed="${st.coast===k}">${t}</button>`).join('')}</div>
+  ${bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`]])}
+  <div class="card task"><h3>試試看</h3><p>依序切換三種海岸。哪一種情況下，甲國分到的海域最少？為什麼？</p></div>
+  <details><summary>想一想</summary><p>海岸形狀是自然形成的。因自然地形而少分到海域，算不算不公平？裁判機構會不會因此調整界線？</p></details>`+pager();
+  document.querySelectorAll('#cseg button').forEach(b=>b.onclick=()=>{st.coast=b.dataset.c;UNITS[unit].build();draw()})}},
+{tab:'4 島嶼的效力',t:'島嶼的效力',build(){st.eff=st.eff||'full';load(ISLS);GEQ=fill(k=>gEff(k,'full'));G=fill(k=>gEff(k,st.eff));view={regions:true,line:true,eq:st.eff!=='full'};
+  legend([[CA,'甲國海域'],[CB,'乙國海域'],['#1b2a35','界線'],['#7d8d98','全效時的等距線']]);const s=stats(G);
+  P.innerHTML=head(4,'島嶼的效力：全效、半效、無效')+`<div class="card"><h3>先分清楚：權利與效力</h3>
+  <p><b>權利</b>：地物本身可以主張哪些海域，由第121條決定。島嶼和陸地一樣有領海、鄰接區、專屬經濟海域和大陸礁層；不能維持人類居住或其本身經濟生活的岩礁，沒有專屬經濟海域和大陸礁層（第3項）；低潮高地沒有自己的領海，但位在領海寬度內時，可以作為測算領海的基線（第13條）。</p>
+  <p><b>效力</b>：劃界時給這個地物多少影響力，是另一個問題。即使是完整的島嶼，法庭也可能只給它 12 浬領海，或不用它當基點。</p>
+  <p class="mute">第121條的島嶼、岩礁與人工島，可以在「透視海洋法」的島礁制度模組複習：<a href="https://onlinentou-glitch.github.io/los-ar/" target="_blank" rel="noopener">onlinentou-glitch.github.io/los-ar</a></p></div>
+  <details><summary>小測驗：這是權利還是效力的問題？</summary>
+  <p>1. 甲國主張某礁石只是岩礁，不能有專屬經濟海域。<br><span class="mute">答案：權利（第121條第3項）。</span></p>
+  <p>2. 孟加拉／緬甸案中，聖馬丁島有完整的 12 浬領海，但劃專屬經濟海域界線時不給效力。<br><span class="mute">答案：效力。法庭沒有否定聖馬丁島的權利，而是認為以它作基點會造成不當扭曲（判例單元可複習）。</span></p></details>
+  <p>下面的模擬只處理<b>效力</b>。乙國有一座小島，離甲國比較近。如果讓小島完整計入（全效），界線會大幅凸向甲國。裁判機構常會考量島嶼的大小、位置與對整體的影響，決定給它多少效力。</p>
+  <div class="seg" id="eseg">${[['full','全效'],['half','半效'],['none','無效'],['enclave','只給 12 浬領海']].map(([k,t])=>`<button data-e="${k}" aria-pressed="${st.eff===k}">${t}</button>`).join('')}</div>
+  ${bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`]])}
+  <p class="mute">半效：取全效線與無效線的中間。只給 12 浬領海：小島被圍在對方海域中，只保留自己的領海。</p>
+  <div class="card task"><h3>試試看</h3><p>比較四種效力下的界線。你認為哪一種對這座小島最合理？請用「位置」與「對整體的影響」說明。</p></div>
+  <details><summary>想一想</summary><p>如果這座小島依第121條第3項屬於岩礁，它本身就不能主張專屬經濟海域與大陸礁層。這和本單元的「無效」有什麼不同？</p></details>`+pager();
+  document.querySelectorAll('#eseg button').forEach(b=>b.onclick=()=>{st.eff=b.dataset.e;UNITS[unit].build();draw()})}},
+{tab:'5 三階段法',t:'三階段法',build(){st.sh=st.sh??0;load(UNEQ);GEQ=fill(k=>gEff(k,'none'));G=fill(k=>gEff(k,'none',st.sh));view={regions:true,line:true,eq:st.sh!==0,rel:true};
+  legend([[CA,'甲國海域'],[CB,'乙國海域'],['#1b2a35','界線'],['#7d8d98','暫定等距線']]);const s=stats(G),LA=plLen(sc.relA),LB=plLen(sc.relB),cr=LA/LB,ar=s.a/s.b,ok=Math.abs(Math.log(ar/cr))<Math.log(1.5);
+  P.innerHTML=head(5,'三階段法與不成比例檢驗')+`<p>國際裁判實務多採三個步驟（黑海案，2009）：</p>
+  <div class="card"><p><b>第一步　畫暫定等距線</b>（虛線）</p><p><b>第二步　檢視相關情況，必要時調整</b><br><input type="range" id="sh" min="-0.35" max="0.35" step="0.01" value="${st.sh}"></p><div style="display:flex;justify-content:space-between" class="mute"><span>往乙國移</span><span>往甲國移</span></div>
+  <p><b>第三步　不成比例檢驗</b>：比較相關海岸長度比（粗線）與海域面積比</p>
+  ${bars([['海岸長度',LA,LB,`${cr.toFixed(2)} : 1`],['海域面積',s.a,s.b,`${ar.toFixed(2)} : 1`]])}
+  <p class="${ok?'good':'warn'}">${ok?'兩個比值大致相稱。':'兩個比值差距明顯，可以回到第二步再調整。'}</p></div>
+  <p class="mute">本工具以相差 1.5 倍作為示意門檻。國際裁判沒有固定數值，只有在顯著不成比例時才回頭修正，也不是按比例分配海域。</p>
+  <div class="card task"><h3>試試看</h3><p>甲國的海岸比乙國長很多。先不移動界線，看看第三步的結果；再拉動第二步的滑桿，調到兩個比值大致相稱為止。</p></div>
+  <details><summary>想一想</summary><p>為什麼比例只是「檢驗」，而不是直接按海岸長度分配海域？</p></details>`+pager();
+  $('#sh').onchange=e=>{st.sh=+e.target.value;UNITS[unit].build();draw()};$('#sh').oninput=e=>{st.sh=+e.target.value;G=fill(k=>gEff(k,'none',st.sh));view.eq=true;draw()}}},
+{tab:'判例：北海大陸礁層案',t:'判例：北海大陸礁層案',build(){
+  const c=st.ns=st.ns||{step:1,side:null,args:[],why:'',h:null,done:false};
+  if(!NS.pre)nsPre();
+  if(!c.h){const ap=NS.apex;c.h=[[(NS.bNL[0]+ap[0])/2,(NS.bNL[1]+ap[1])/2],ap.slice(),[(NS.bDK[0]+ap[0])/2,(NS.bDK[1]+ap[1])/2]]}
+  sc={scale:.5,landA:[],landB:[],coastA:[],coastB:[],labA:[-99,-99],labB:[-99,-99],nameA:'',nameB:''};G=GEQ=null;
+  const stuPoly=()=>[NS.bNL,...c.h,NS.bDK,...NS.DE_C.slice().reverse()];
+  const areaIn=poly=>{let n=0;for(let k=0;k<NS.own.length;k++){if(NS.own[k]<0)continue;const x=(k%NX)*S,y=Math.floor(k/NX)*S;if(inPoly(x,y,poly))n++}return n};
+  const eqDE=NS.own.reduce((a,o)=>a+(o===2?1:0),0),a71=areaIn(NS.P71);
+  const nmA=n=>(Math.round(n*6.25/100)*100).toLocaleString();
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 後續談判'];
+  const stepBar=`<div class="seg" id="nsSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 1969 年 2 月 20 日判決及判決摘要（<a href="https://www.icj-cij.org/case/51" target="_blank" rel="noopener">西德／丹麥案頁面</a>、<a href="https://www.icj-cij.org/case/52" target="_blank" rel="noopener">西德／荷蘭案頁面</a>）；德國與荷蘭、德國與丹麥 1971 年 1 月 28 日條約（聯合國海洋事務與海洋法司條約資料庫）。海岸線為示意，面積為本示意海圖上的估算值。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>北海大陸礁層案（1969）</h2>`+stepBar;
+  const ARGS=[['custom','等距原則是習慣國際法'],['art6','1958 年《大陸礁層公約》第6條拘束德國'],['inherent','等距原則是大陸礁層概念的必然結果'],['prop','應依海岸線長度按比例分配'],['equit','應依公平原則劃界'],['natprol','大陸礁層是陸地領土的自然延伸']];
+  if(c.step===1){view={after:()=>nsDraw({eq:true})};
+    legend([[NS.COL[2],'德國（等距線劃分）','area'],[NS.COL[1],'荷蘭'],[NS.COL[3],'丹麥'],[NS.COL[0],'英國']]);
+    html+=`<div class="card"><p><b>當事國</b>：西德與丹麥、西德與荷蘭，兩件案子。兩組當事國以 1967 年 2 月 20 日的特別協定提交法院；法院於 1968 年 4 月 26 日認定丹麥與荷蘭利益相同，將兩案合併。</p>
+    <p><b>請求</b>：請法院宣告劃界應適用的國際法原則與規則，<b>不是</b>請法院畫線。當事國承諾之後依照這些原則自行劃界。</p></div>
+    <div class="card"><p><b>爭點</b>：丹麥與荷蘭主張依 1958 年《大陸礁層公約》第6條的等距原則劃界。西德的海岸向內凹，等距線會向凹處收攏，西德認為這會不當縮減它應得的大陸礁層。</p></div>
+    <div class="card task"><h3>看看海圖</h3><p>海圖上的顏色是「每一點歸給最近的國家」時的結果，也就是等距原則的效果。德國分到的區域（橙色）有多大？和它的海岸長度相比，合理嗎？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="nsNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){const sp=stuPoly(),sa=areaIn(sp);view={after:()=>nsDraw({eq:true,stu:sp,handles:c.h})};
+    legend([[NS.COL[2],'德國（等距線劃分）','area'],['rgba(255,122,89,.18)','你主張的德國大陸礁層（可拖曳三個點）','area']]);
+    html+=`<p>選擇你代表的一方，拖曳三個珊瑚色圓點，畫出你認為德國應有的大陸礁層範圍，再選出你的論點。</p>
+    <div class="seg" id="nsSide">${[['DE','代表西德'],['DKNL','代表丹麥與荷蘭']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <div class="stat" style="grid-template-columns:7em minmax(0,1fr)"><span>等距原則</span><span class="num" style="text-align:left">約 ${nmA(eqDE)} 平方浬</span></div>
+    <div class="stat" style="grid-template-columns:7em minmax(0,1fr)"><span>你的主張</span><span class="num" style="text-align:left">約 ${nmA(sa)} 平方浬</span></div>
+    <h3>你的論點（可複選）</h3>
+    ${ARGS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="nsa" value="${k}" ${c.args.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <label>你的主要理由<textarea id="nsWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="nsBack">← 案情</button><button class="primary" id="nsSubmit" ${c.side?'':'disabled'}>提交主張，看法院怎麼判 →</button></div>`}
+  if(c.step===3){view={after:()=>nsDraw({eq:true})};legend([[NS.COL[2],'德國（等距線劃分）','area'],[NS.COL[1],'荷蘭'],[NS.COL[3],'丹麥']]);
+    const R={custom:['否','等距原則不是習慣國際法規則。'],art6:['否','西德沒有批准該公約，不受第6條拘束。'],inherent:['否','等距原則不是大陸礁層權利概念的必然結果。'],prop:['否','劃界不是「分配」或「分享」尚未劃分的區域，而是「劃定界限」；但比例可以作為檢驗的因素之一。'],equit:['是','界線應由當事國依公平原則，以協議劃定。'],natprol:['是','應盡可能讓各方保有構成其陸地領土自然延伸的大陸礁層部分，且不侵入他方的自然延伸。']};
+    html+=`<p>法院以 11 票對 6 票作成判決，兩案合併為一個判決。</p>
+    <div class="card"><p><b>你的論點，法院怎麼看？</b></p>${ARGS.map(([k,t])=>`<p style="${c.args.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="${R[k][0]==='是'?'good':'warn'}">${R[k][0]==='是'?'法院採納':'法院不採'}</span>${c.args.includes(k)?'<span class="mute">（你主張了這一項）</span>':''}<br>${R[k][1]}</p>`).join('')}</div>
+    <div class="card"><p><b>法院指出談判時應考量的因素</b></p>
+    <p>1. 當事國海岸的一般形狀，以及任何特殊或不尋常的地形特徵。</p>
+    <p>2. 已知或容易確定的大陸礁層物理與地質結構，以及自然資源。</p>
+    <p>3. 合理程度的比例：依公平原則劃界，應使各國分得的大陸礁層範圍，與其依海岸一般方向測量的海岸長度之間，具有合理的比例。</p></div>
+    <div class="card"><p><b>法院沒有畫線</b>。界線留給當事國依上述原則談判。</p></div>${src}
+    <div class="pager"><button id="nsBack">← 你的主張</button><button class="primary" id="nsNext">後續談判 →</button></div>`}
+  if(c.step===4){const sp=stuPoly(),sa=areaIn(sp);view={after:()=>nsDraw({eq:false,p71:true,stu:sp})};
+    legend([['rgba(224,122,63,.45)','1971 年條約劃定的德國大陸礁層'],['#ff7a59','你的主張線','dash'],['#1b2a35','1971 年條約界點']]);
+    html+=`<p>判決後，三國進行三邊談判，於 1971 年 1 月 28 日簽訂德國與丹麥、德國與荷蘭兩份條約，以及一份議定書。三國在議定書中承認，兩份條約共同決定德國在北海大陸礁層的形狀與範圍。</p>
+    <div class="card"><p>荷蘭與德國條約的終點 E8，是荷蘭、德國、英國三國大陸礁層界線的交點。德國的大陸礁層因此延伸到北海中央，與英國的界線相接。</p></div>
+    <div class="stat" style="grid-template-columns:7em minmax(0,1fr)"><span>等距原則</span><span class="num" style="text-align:left">約 ${nmA(eqDE)} 平方浬</span></div>
+    <div class="stat" style="grid-template-columns:7em minmax(0,1fr)"><span>你的主張</span><span class="num" style="text-align:left">約 ${nmA(sa)} 平方浬</span></div>
+    <div class="stat" style="grid-template-columns:7em minmax(0,1fr)"><span>1971 年條約</span><span class="num" style="text-align:left">約 ${nmA(a71)} 平方浬</span></div>
+    <p class="mute">面積是本示意海圖上的估算值，只供比較大小，不是條約的官方數字。</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 法院只給原則、不畫線，最後仍由三國談判。這種「司法給方向、外交定界線」的方式，有什麼好處和風險？</p>
+    <p>2. 對照等距線，1971 年的條約讓德國多得了哪些海域？丹麥和荷蘭為什麼願意接受？判決在談判中發揮了什麼作用？</p>
+    <p>3. 這個案子否定了等距原則是習慣國際法。對照黑海案的三階段法，四十年間劃界方法有什麼變化？</p></details>
+    <div class="pager"><button id="nsBack">← 法院怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#nsSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#nsNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#nsBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){
+    document.querySelectorAll('#nsSide button').forEach(b=>b.onclick=()=>{c.side=b.dataset.k;c.why=$('#nsWhy').value;UNITS[unit].build();draw()});
+    document.querySelectorAll('.nsa').forEach(x=>x.onchange=()=>{c.args=[...document.querySelectorAll('.nsa:checked')].map(i=>i.value)});
+    $('#nsWhy').oninput=e=>c.why=e.target.value;
+    $('#nsSubmit').onclick=()=>{c.why=$('#nsWhy').value;c.done=true;c.step=3;UNITS[unit].build();draw()};
+    drag.hit=(x,y)=>{let bi=-1,bd=30;c.h.forEach(([hx,hy],i)=>{const d=Math.hypot(hx-x,hy-y);if(d<bd){bd=d;bi=i}});return bi>=0?(drag.idx=bi,true):false};
+    drag.onMove=(x,y)=>{c.h[drag.idx]=[Math.max(0,Math.min(W,x)),Math.max(0,Math.min(H,y))];view.after=()=>nsDraw({eq:true,stu:stuPoly(),handles:c.h});draw()};
+    drag.onUp=()=>{c.why=$('#nsWhy').value;UNITS[unit].build();draw()}}
+  else drag.hit=null;
+}},
+
+quickCase({id:'gm',tab:'判例：緬因灣案',title:'緬因灣海洋劃界案（加拿大／美國，國際法院分庭，1984）',scen:GM,
+  note:'判例單元：國名為真實國家；海岸線為示意。點 A–D 與海豹島依判決座標繪製；喬治淺灘位置為示意。',
+  legend:s=>s>=3?[['#1b2a35','分庭劃定的單一界線'],['rgba(30,140,90,.25)','喬治淺灘（示意）']]:[['rgba(30,140,90,.25)','喬治淺灘（示意）'],['#a85a2a','海豹島','dot']],
+  draw:gmDraw,
+  intro:`<div class="card"><p><b>案情</b>：加拿大與美國以特別協定，請國際法院組成分庭，在緬因灣地區劃一條<b>同時劃分大陸礁層和漁業區</b>的單一界線。這是國際法院第一次由特設分庭審理案件。</p>
+  <p><b>爭點</b>：喬治淺灘是世界上最豐富的漁場之一。美國主張整個喬治淺灘歸美國；加拿大主張等距線。</p></div>
+  <div class="card task"><h3>想一想</h3><p>一條線同時劃分海床和上覆水體。劃大陸礁層時看地形，劃漁業區時看魚群，兩者會不會衝突？</p></div>`,
+  qs:[['single','大陸礁層和漁業區可以用同一條線劃分嗎？',[['y','可以，分庭劃了單一界線'],['n','不行，兩者必須分開劃']],'y','分庭認為國際法沒有規則禁止、實務上也沒有障礙，因此劃了一條同時適用的單一界線。這是單一海洋界線的里程碑。'],
+   ['fish','漁業活動的規模，可以作為劃界的公平標準嗎？',[['y','可以，誰捕得多就該分得多'],['n','原則上不行，除非結果會對當地生計造成災難性影響']],'n','分庭認為比較漁業或石油活動的規模「顯然不可能」作為公平標準；它只檢查結果會不會造成「災難性的影響」，本案沒有這種危險。'],
+   ['seal','位於新斯科細亞外海的海豹島，在第二段應給多少效力？',[['full','完整效力'],['half','一半效力'],['none','不給效力']],'half','分庭先依海岸長度修正中間線（約 1.38：1），再給海豹島一半效力，修正比例變成約 1.32：1。'],
+   ['us','美國 1976 年主張的界線，分庭怎麼看？',[['ok','採納'],['bias','太偏重漁業這一個面向，不採']],'bias','分庭認為美國的線「太偏向單一面向（漁業）」；加拿大的等距線則忽略了新斯科細亞與麻州海岸正面相對的關係。']],
+  ruling:`<div class="card"><p><b>判決（4 票對 1 票）</b>：界線分三段。第一段是兩條海岸垂線所成角度的角平分線；第二段是修正後的中間線；第三段垂直於灣口封口線，穿過喬治淺灘，把它分給兩國。分庭強調，劃界的標準主要是地理性的。</p></div>`,
+  src:`<p class="mute">資料來源：國際法院分庭 1984 年 10 月 12 日判決、判決摘要及新聞稿 No. 84/35；${ICJ(67)}。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 緬因灣案拒絕以漁業規模劃界，揚馬延案卻為了漁場公平取得而調整界線。兩案的差別在哪裡？</p><p>2. 單一界線很方便，但喬治淺灘被一分為二後，兩國要怎麼管理跨界魚群？</p><p>3. 法官 Gros 不同意判決，認為依賴「公平」太模糊。你同意嗎？</p></details>`}),
+{tab:'判例：揚馬延案',t:'判例：揚馬延案',build(){
+  const c=st.jm=st.jm||{step:1,side:null,t:{m:.5,n:.5,o:.5},args:[],why:'',done:false};
+  load(JM);G=GEQ=null;$('#mapNote').textContent='判例單元：國名為真實地名；海岸線為示意。點 A、B、D、I–O 依判決座標繪製。';
+  const ARGS=[
+   ['len','格陵蘭與揚馬延的相關海岸長度懸殊','yes','法院認為兩者約為 9：1，這是 1958 年《大陸礁層公約》第6條的「特殊情況」，中間線應往揚馬延方向移動；但不是直接按海岸長度比例計算。'],
+   ['fish','兩國都應能公平取得毛鱗魚漁場','yes','毛鱗魚主要在重疊區南部洄游。中間線太偏西，會讓挪威拿到整個漁場，丹麥無法公平取得，所以界線要往東移。'],
+   ['g200','界線應沿格陵蘭 200 浬線（丹麥的主張）','no','這樣挪威只剩「殘餘的區域」，等於不給揚馬延實質效力，完全違反揚馬延的權利。'],
+   ['inplace','中間線早已「到位」：1965 年協定與 1958 年公約（挪威的主張）','no','法院認為 1965 年協定不涵蓋格陵蘭與揚馬延之間的大陸礁層，中間線並沒有已經確立。'],
+   ['pop','揚馬延沒有常住人口，社經因素應納入考量','no','法院認為沒有理由考量人口或社經因素，海域的歸屬取決於海岸。'],
+   ['sec','國家安全考量','no','界線離雙方海岸都很遠，安全不是特別需要考量的因素。'],
+   ['ice','冰況限制漁船進出','no','冰況在季節上有相當限制，但法院認為它沒有實質影響重疊區南部洄游資源的取得。']];
+  const S0=jmStats(c.t),SC=jmStats(JM_COURT),p=v=>Math.round(100*v[0]/(v[0]+v[1]));
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="jmSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 1993 年 6 月 14 日判決、判決摘要及新聞稿 No. 93/14；聯合國海洋事務與海洋法司劃界資料庫的判決摘錄（各點座標）；<a href="https://www.icj-cij.org/case/78" target="_blank" rel="noopener">國際法院案件頁面</a>。面積比是本示意海圖的估算。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>格陵蘭與揚馬延之間的海洋劃界（丹麥訴挪威，國際法院，1993）</h2>`+stepBar;
+  if(c.step===1){view={after:()=>jmDraw({zones:false,capelin:true})};legend([['rgba(140,80,190,.35)','重疊海域'],['#a85a2a','中間線（挪威主張）','dash'],['#2f5f8a','格陵蘭 200 浬線（丹麥主張）','dash'],['#1b7f5a','毛鱗魚洄游（示意）','dash']]);
+    html+=`<div class="card"><p><b>案情</b>：丹麥於 1988 年 8 月 16 日起訴。格陵蘭東岸和挪威的揚馬延島相距約 250 浬，兩國主張重疊約 72,000 平方公里。</p>
+    <p><b>丹麥</b>：格陵蘭應享有完整的 200 浬，界線沿格陵蘭 200 浬線。</p>
+    <p><b>挪威</b>：依 1965 年協定與 1958 年《大陸礁層公約》，中間線早已確立。</p></div>
+    <div class="card"><p><b>本案的兩個特點</b></p><p>1. 格陵蘭的海岸遠比揚馬延長，揚馬延又沒有常住人口。</p><p>2. 重疊區南部是毛鱗魚的洄游區，對兩國漁業都很重要。這是劃界時能不能考慮「資源」的經典案例。</p></div>
+    <div class="card task"><h3>想一想</h3><p>同一條界線同時劃分大陸礁層和漁業區。漁場位置該不該影響界線？如果該，影響到什麼程度？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="jmNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){view={after:()=>jmDraw({t:c.t,zones:true,capelin:true,handles:true})};legend([[CA,'丹麥（格陵蘭）'],[CB,'挪威（揚馬延）'],['#ff7a59','你的界線']]);
+    const sl=(k,l)=>`<p><b>${l}</b></p><input type="range" class="jmS" data-k="${k}" min="0" max="1" step="0.05" value="${c.t[k]}"><div style="display:flex;justify-content:space-between" class="mute"><span>中間線</span><span>格陵蘭 200 浬線</span></div>`;
+    html+=`<p>重疊海域分成三區（虛線）。用三個滑桿決定你的界線在每一區的位置，再選出你的論點。</p>
+    <div class="seg" id="jmSide">${[['DK','代表丹麥'],['NO','代表挪威']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    ${sl('m','南端（冰島 200 浬界限上）')}${sl('n','區 1 與區 2 的交界')}${sl('o','區 2 與區 3 的交界')}
+    ${bars([['區 1',...S0.zones[0],`丹麥 ${p(S0.zones[0])}%`],['區 2',...S0.zones[1],`丹麥 ${p(S0.zones[1])}%`],['區 3',...S0.zones[2],`丹麥 ${p(S0.zones[2])}%`],['整個重疊區',...S0.tot,`丹麥 ${p(S0.tot)}%`]])}
+    <h3>你的論點（可複選）</h3>
+    ${ARGS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="jma" value="${k}" ${c.args.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <label>你的主要理由<textarea id="jmWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="jmBack">← 案情</button><button class="primary" id="jmSubmit" ${c.side?'':'disabled'}>${c.side?'提交主張，看法院怎麼判 →':'請先選擇國家'}</button></div>`}
+  if(c.step===3){view={after:()=>jmDraw({t:JM_COURT,zones:true,court:true})};legend([[CA,'丹麥（格陵蘭）'],[CB,'挪威（揚馬延）'],['#1b2a35','判決界線 M–N–O–A']]);
+    html+=`<p>法院以 14 票對 1 票，劃定一條同時適用大陸礁層和漁業區的界線 M–N–O–A。</p>
+    <div class="card"><p><b>方法</b>：先以中間線為暫定界線，再看有沒有需要調整的因素。</p>
+    <p><b>區 1（主要漁場）</b>：從冰島 200 浬界限上的 M 點（與 B、D 等距）畫到 N 點，把區 1 分成面積相等的兩半，讓兩國都能公平取得漁業資源。</p>
+    <p><b>區 2、區 3</b>：O 點在 I–K 線上，I 到 O 的距離是 O 到 K 的兩倍；界線為 N–O、O–A。法院認為，把整個重疊區平分，會讓海岸長度差距的權重太大。</p></div>
+    <div class="card"><p><b>你的論點，法院怎麼看？</b></p>${ARGS.map(([k,t,v,r])=>`<p style="${c.args.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="${v==='yes'?'good':'warn'}">${v==='yes'?'法院採納':'法院不採'}</span>${c.args.includes(k)?'<span class="mute">（你主張了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    ${bars([['區 1',...SC.zones[0],`丹麥 ${p(SC.zones[0])}%`],['區 2',...SC.zones[1],`丹麥 ${p(SC.zones[1])}%`],['區 3',...SC.zones[2],`丹麥 ${p(SC.zones[2])}%`],['整個重疊區',...SC.tot,`丹麥 ${p(SC.tot)}%`]])}${src}
+    <div class="pager"><button id="jmBack">← 你的主張</button><button class="primary" id="jmNext">比較與反思 →</button></div>`}
+  if(c.step===4){view={after:()=>{jmDraw({t:JM_COURT,zones:true,court:true});const{M,N,O}=jmLine(c.t);pline([M,N,O,JM_PT.A],'#ff7a59',3,[10,6])}};
+    legend([[CA,'丹麥（判決）'],[CB,'挪威（判決）'],['#1b2a35','判決界線'],['#ff7a59','你的界線']]);
+    const me=c.side==='DK'?'丹麥':'挪威',diff=p(S0.tot)-p(SC.tot);
+    html+=`<p>你代表<b>${me}</b>。珊瑚色虛線是你的界線，深色實線是判決界線。</p>
+    ${bars([['你的主張',...S0.tot,`丹麥 ${p(S0.tot)}%`],['判決',...SC.tot,`丹麥 ${p(SC.tot)}%`]])}
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給丹麥約 ${diff} 個百分點。`:`你的主張比判決多給挪威約 ${-diff} 個百分點。`}區 1 你給丹麥 ${p(S0.zones[0])}%，判決是 ${p(SC.zones[0])}%。</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 法院在漁場平分、在北邊卻讓挪威多分。同一條界線用兩種邏輯，你覺得合理嗎？</p>
+    <p>2. 本案考量了漁業資源；黑海案法院卻認為漁業活動沒有特別的作用。兩案的差別在哪裡？</p>
+    <p>3. 揚馬延沒有常住人口，法院仍給它相當的海域。對照第121條第3項，揚馬延和「岩礁」的差別在哪裡？</p></details>
+    <div class="pager"><button id="jmBack">← 法院怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#jmSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#jmNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#jmBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){const keep=()=>{c.why=$('#jmWhy').value};
+    document.querySelectorAll('#jmSide button').forEach(b=>b.onclick=()=>{keep();c.side=b.dataset.k;UNITS[unit].build();draw()});
+    document.querySelectorAll('.jmS').forEach(r=>{r.oninput=()=>{c.t[r.dataset.k]=+r.value;view.after=()=>jmDraw({t:c.t,zones:true,capelin:true,handles:true});draw()};r.onchange=()=>{c.t[r.dataset.k]=+r.value;keep();UNITS[unit].build();draw()}});
+    document.querySelectorAll('.jma').forEach(x=>x.onchange=()=>{c.args=[...document.querySelectorAll('.jma:checked')].map(i=>i.value)});
+    $('#jmWhy').oninput=e=>c.why=e.target.value;
+    $('#jmSubmit').onclick=()=>{keep();c.done=true;c.step=3;UNITS[unit].build();draw()}}
+}},
+
+quickCase({id:'qb',tab:'判例：卡達／巴林案',title:'卡達與巴林之間的海洋劃界與領土問題（國際法院，2001）',scen:QB,
+  note:'判例單元：國名為真實國家；海岸線與地物位置都是示意。本案沒有取得界點座標，所以不畫界線。',
+  legend:s=>[['#a85a2a','島嶼或陸地','dot'],['#2f7fc0','低潮高地或淺灘','dot']],
+  draw:qbDraw,
+  intro:`<div class="card"><p><b>案情</b>：卡達與巴林在波斯灣相距很近，兩國之間有許多小島、淺灘和低潮高地。法院必須先決定主權，再劃界。</p>
+  <p>這個案子同時考驗兩個基礎觀念：<b>島嶼和低潮高地的區別</b>（基礎篇、概念篇 4），以及<b>小地物在劃界中的效力</b>。</p></div>
+  <div class="card task"><h3>想一想</h3><p>一塊只在低潮時露出水面的礁石，可以像島嶼一樣被「占領」嗎？可以用來畫等距線嗎？</p></div>`,
+  qs:[['hawar','哈瓦爾群島屬於哪一國？',[['qa','卡達'],['bh','巴林']],'bh','法院認為 1939 年英國的決定自始對兩國都有拘束力，哈瓦爾群島屬於巴林。'],
+   ['zub','祖巴拉屬於哪一國？',[['qa','卡達'],['bh','巴林']],'qa','卡達酋長在當地的權威在 1868 年後逐步鞏固，1937 年確立；沒有證據顯示納伊姆部落代表巴林行使主權。'],
+   ['qj','吉塔特賈拉達是什麼？',[['isl','高潮時仍露出水面的島嶼'],['lte','低潮高地']],'isl','它在高潮時仍露出水面，是島嶼；巴林在當地的活動足以支持其主張，所以屬於巴林。'],
+   ['lte','位在兩國領海重疊區內的低潮高地（例如法什特迪巴勒），可以用來畫等距線嗎？',[['y','可以'],['n','不可以']],'n','法院認為條約法對低潮高地是否算「領土」沒有規定；位在兩國領海重疊區內的低潮高地，不能用來畫等距線。'],
+   ['fj','北部的法什特賈里姆，在劃界中應給多少效力？',[['full','完整效力'],['none','不給效力']],'none','法院基於公平考量，認為法什特賈里姆不應對界線產生效力。']],
+  ruling:`<div class="card"><p><b>劃界</b>：南部先畫領海的暫定等距線，再依特殊情況調整；北部畫單一暫定等距線，法院拒絕了巴林以採珠場、卡達以海岸長度要求調整的主張。法院以一般低潮線作為基線；巴林在最終主張中沒有主張群島國地位，法院因此不處理群島基線。</p></div>`,
+  src:`<p class="mute">資料來源：國際法院 2001 年 3 月 16 日判決；${ICJ(87)}。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 吉塔特賈拉達是很小的島嶼，法院仍認為它是島嶼。對照概念篇 4 的「權利與效力」，它在劃界中應該有多少效力？</p><p>2. 低潮高地不能像島嶼一樣成為基點的理由是什麼？</p><p>3. 對照模里西斯／馬爾地夫案的布倫亨礁，兩案處理低潮高地的方式有什麼一致之處？</p></details>`}),
+{tab:'判例：黑海案',t:'判例：黑海案',build(){
+  const c=st.bs=st.bs||{step:1,side:null,eff:'ts',circ:[],why:'',h:null,done:false};
+  load(BS);const PROV=fill(k=>pre.dA[k]-pre.dB[k]);
+  const ys=[BS_PTS[0][1],BS_PTS[1][1],450,BS_PTS[3][1],600];
+  const topG=(k,eff)=>eff==='full'?pre.dA[k]-Math.min(pre.dB[k],pre.dI[k]):Math.max(pre.dA[k]-pre.dB[k],BS_TS-pre.dI[k]);
+  const lineG=(h,eff)=>fill(k=>{const x=(k%NX)*S,y=Math.floor(k/NX)*S;return y<h[0][1]?topG(k,eff):Math.max(x-xAt(h,y),BS_TS-pre.dI[k])});
+  const initH=eff=>{const g=eff==='full'?fill(k=>topG(k,'full')):PROV;return ys.map(y=>[crossX(g,y)??450,y])};
+  if(!c.h)c.h=initH(c.eff);
+  const COURT=lineG(BS_COURT,'ts');
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="bsSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 2009 年 2 月 3 日判決及新聞稿（No. 2009/9）；<a href="https://www.icj-cij.org/case/132" target="_blank" rel="noopener">國際法院案件頁面</a>。海圖依判決時（2009 年）的地理簡化繪製，蛇島已放大顯示；判決界線依判決所列座標繪製，Point 1 附近的弧線為示意。</p>';
+  const RO=s=>`${pct(s.a,s.b)}%`;
+  let html=`<p class="kicker">判例單元</p><h2>黑海案：羅馬尼亞訴烏克蘭（2009）</h2>`+stepBar;
+  view={after:null};
+  if(c.step===1){G=PROV;view={regions:false,after:()=>bsDraw({court:false})};legend([['#c9d7b4','羅馬尼亞'],['#ecd6a8','烏克蘭'],['#b9bec2','第三國（保加利亞）']]);
+    html+=`<div class="card"><p><b>當事國</b>：羅馬尼亞（原告）、烏克蘭（被告）</p>
+    <p><b>怎麼來到法院</b>：羅馬尼亞依《國際法院規約》第36條第1項，以及兩國 1997 年補充協定第4條(h)款的爭端解決條款起訴。條款的條件是：開始談判後兩年內未能達成劃界協議，且兩國的《國界條約》已經生效（2004 年 5 月 27 日）。</p>
+    <p><b>請求</b>：在黑海劃出一條單一海洋界線，同時劃分兩國的大陸礁層與專屬經濟海域。</p></div>
+    <div class="card"><p><b>關鍵地理：蛇島</b>　位於多瑙河三角洲以東約 20 浬，面積約 0.17 平方公里，周長約 2,000 公尺，屬於烏克蘭。</p>
+    <p><b>海岸</b>：羅馬尼亞的相關海岸由北向南；烏克蘭的相關海岸由多瑙河三角洲向東延伸到克里米亞半島。兩國海岸在西北角相鄰，在南邊則隔海相向。</p></div>
+    <div class="card task"><h3>想一想</h3><p>如果你是烏克蘭的代理人，你會怎麼利用蛇島？如果你是羅馬尼亞的代理人呢？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="bsNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){G=lineG(c.h,c.eff);view={regions:true,handles:c.h,after:()=>bsDraw({court:false})};legend([[CA,'羅馬尼亞海域'],[CB,'烏克蘭海域'],['#ff7a59','你的主張線（可拖曳）']]);
+    const s=stats(G);
+    html+=`<p>選擇你代表的國家，拖曳珊瑚色圓點畫出你主張的界線，再選出你的論點。</p>
+    <div class="seg" id="bsSide">${[['RO','代表羅馬尼亞'],['UA','代表烏克蘭']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <h3>蛇島應有什麼效力？</h3><div class="seg" id="bsEff">${[['ts','只有 12 浬領海'],['full','完整計入']].map(([k,t])=>`<button data-e="${k}" aria-pressed="${c.eff===k}">${t}</button>`).join('')}</div>
+    ${bars([['羅馬尼亞',s.a,s.b,`${RO(s)}（示意）`]])}
+    <h3>你要主張哪些「相關情況」？（可複選）</h3>
+    ${BS_CIRC.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="bsc" value="${k}" ${c.circ.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <label>你的主要理由<textarea id="bsWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="bsBack">← 案情</button><button class="primary" id="bsSubmit" ${c.side?'':'disabled'}>提交主張，看法院怎麼判 →</button></div>`}
+  if(c.step===3){G=COURT;GEQ=PROV;view={regions:true,eq:true,after:()=>bsDraw({court:true,base:true})};legend([[CA,'羅馬尼亞海域'],[CB,'烏克蘭海域'],['#7d8d98','暫定等距線（示意）'],['#1b2a35','判決界線'],['#c2185b','基點（位置示意）']]);
+    html+=`<p>法院全體一致作成判決，依三個步驟劃界：</p>
+    <div class="card"><p><b>第一步　暫定等距線</b></p><p>法院選定的基點：羅馬尼亞側為薩卡林半島、蘇利納堤的「陸側端」；烏克蘭側為茨甘卡島、塔爾漢庫特角、赫爾松涅斯角。法院認為不宜在蛇島上設基點，蘇利納堤的「海側端」也不採用。</p></div>
+    <div class="card"><p><b>第二步　相關情況</b>　法院逐一檢視兩造主張，結論是都不需要調整暫定等距線：</p>
+    ${BS_CIRC.map(([k,t,r])=>`<p style="${c.circ.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>${c.circ.includes(k)?'<span class="mute">（你主張了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    <div class="card"><p><b>第三步　不成比例檢驗</b></p><p>相關海岸長度：羅馬尼亞約 248 公里、烏克蘭約 705 公里，比例約 1：2.8。相關海域面積比例約 1：2.1。法院認為這不需要修改界線。</p></div>
+    <div class="card"><p><b>最後的界線</b>　從兩國領海界線的交點（Point 1）起，沿蛇島 12 浬領海的弧線到 Point 2，再沿等距線經 Point 3、Point 4 到 Point 5，之後沿方位角 185°23'54.5" 向南，直到可能影響第三國權利的海域為止。</p></div>${src}
+    <div class="pager"><button id="bsBack">← 你的主張</button><button class="primary" id="bsNext">比較與反思 →</button></div>`}
+  if(c.step===4){const SG=lineG(c.h,c.eff),ss=stats(SG),cs=stats(COURT);G=COURT;view={regions:true,after:()=>{bsDraw({court:true});pline(c.h,'#ff7a59',4,[10,6])}};
+    legend([[CA,'羅馬尼亞海域（判決）'],[CB,'烏克蘭海域（判決）'],['#1b2a35','判決界線'],['#ff7a59','你的主張線']]);
+    const diff=pct(ss.a,ss.b)-pct(cs.a,cs.b),me=c.side==='RO'?'羅馬尼亞':'烏克蘭';
+    html+=`<p>你代表<b>${me}</b>。珊瑚色虛線是你的主張，深色實線是判決界線。</p>
+    ${bars([['你的主張',ss.a,ss.b,`羅馬尼亞 ${RO(ss)}`],['判決',cs.a,cs.b,`羅馬尼亞 ${RO(cs)}`]])}
+    <p class="mute">百分比是本示意海圖上的面積分配，不是判決的實際數字。判決的相關海域面積比例約 1：2.1。</p>
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給羅馬尼亞約 ${diff} 個百分點。`:`你的主張比判決多給烏克蘭約 ${-diff} 個百分點。`}</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 你主張的相關情況，法院採納了哪些？沒有採納的理由是什麼？</p>
+    <p>2. 法院沒有決定蛇島是「島嶼」還是「岩礁」（第121條第2項或第3項），卻仍然只給它 12 浬領海的效力。為什麼法院可以不回答這個問題？</p>
+    <p>3. 兩國依 1997 年補充協定先談判，兩年內沒有達成協議，才交由國際法院。你認為兩國為什麼談不攏？如果繼續談判，可能會出現什麼樣的界線？</p></details>
+    <div class="pager"><button id="bsBack">← 法院怎麼判</button><button class="primary" id="next">下一單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#bsSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#bsNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#bsBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){
+    document.querySelectorAll('#bsSide button').forEach(b=>b.onclick=()=>{c.side=b.dataset.k;c.why=$('#bsWhy').value;UNITS[unit].build();draw()});
+    document.querySelectorAll('#bsEff button').forEach(b=>b.onclick=()=>{c.eff=b.dataset.e;c.h=initH(c.eff);c.why=$('#bsWhy').value;UNITS[unit].build();draw()});
+    document.querySelectorAll('.bsc').forEach(x=>x.onchange=()=>{c.circ=[...document.querySelectorAll('.bsc:checked')].map(i=>i.value)});
+    $('#bsWhy').oninput=e=>c.why=e.target.value;
+    $('#bsSubmit').onclick=()=>{c.why=$('#bsWhy').value;c.done=true;c.step=3;UNITS[unit].build();draw()};
+    drag.hit=(x,y)=>{let bi=-1,bd=30;c.h.forEach(([hx,hy],i)=>{const d=Math.hypot(hx-x,hy-y);if(d<bd){bd=d;bi=i}});return bi>=0?(drag.idx=bi,true):false};
+    drag.onMove=x=>{c.h[drag.idx][0]=Math.max(0,Math.min(W,x));G=lineG(c.h,c.eff);view.handles=c.h;draw()};
+    drag.onUp=()=>{c.why=$('#bsWhy').value;UNITS[unit].build();draw()}}
+  else{drag.hit=null}
+}},
+
+{tab:'判例：孟加拉／緬甸案',t:'判例：孟加拉／緬甸案',build(){
+  const c=st.bb=st.bb||{step:1,side:null,eff:'ts',args:[],why:'',h:null,done:false};
+  load(BB);
+  if(!BB_DIN){BB_DIN=new Uint8Array(NX*NY);for(let k=0;k<BB_DIN.length;k++){if(pre.land[k])continue;const x=(k%NX)*S,y=Math.floor(k/NX)*S;BB_DIN[k]=dist(x,y,BB_IN)<Math.min(pre.dA[k],pre.dB[k])?1:0}}
+  const mask=g=>{for(let k=0;k<g.length;k++)if(BB_DIN[k])g[k]=NaN;return g};
+  const tsBD=k=>pre.dI[k]-BB_TS;
+  const PROV=mask(fill(k=>Math.min(pre.dA[k]-pre.dB[k],tsBD(k))));
+  const ys=[BB_PT.P9[1],BB_PT.P11[1],330,460,600];
+  const lineG=(h,eff)=>mask(fill(k=>{const x=(k%NX)*S,y=Math.floor(k/NX)*S;
+    const top=eff==='full'?Math.min(pre.dA[k],pre.dI[k])-pre.dB[k]:Math.min(pre.dA[k]-pre.dB[k],tsBD(k));
+    return y<h[0][1]?top:Math.min(x-xAt(h,y),tsBD(k))}));
+  const initH=eff=>{const g=eff==='full'?mask(fill(k=>Math.min(pre.dA[k],pre.dI[k])-pre.dB[k])):PROV;return ys.map(y=>[crossX(g,y)??450,y])};
+  if(!c.h)c.h=initH(c.eff);
+  const COURT=lineG(BB_COURT,'ts');
+  const steps=['1 案情','2 你的主張','3 法庭怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="bbSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際海洋法法庭第16號案 2012 年 3 月 14 日判決及新聞稿（ITLOS/Press 175）；<a href="https://www.itlos.org/en/main/cases/list-of-cases/case-no-16/" target="_blank" rel="noopener">國際海洋法法庭案件頁面</a>。海岸線為示意；界點 P1、P2、P8–P11 依判決主文座標繪製，P2 至 P8 之間省略中間各點、以虛線示意；聖馬丁島已放大顯示。</p>';
+  const ARGS=[
+   ['agreed','1974 年的同意紀錄已構成兩國的領海界線協議','no','法庭認定雙方之間沒有第15條所稱的領海劃界協議（主文第3項，20票對2票）。'],
+   ['stmTS','聖馬丁島在領海劃界應有完整的 12 浬領海','yes','領海界線沿聖馬丁島與緬甸之間的中間線，再沿聖馬丁島 12 浬領海的弧線（主文第4項）。法庭也指出，聖馬丁島因其面積與人口，是重要的海洋地物（第151段）。'],
+   ['stmEEZ','聖馬丁島在專屬經濟海域與大陸礁層劃界也應有效力','no','聖馬丁島位於緬甸海岸正前方，若作為基點，會阻斷緬甸向海延伸並造成不當扭曲。法庭承認它是重要地物，但不認為是相關情況，不給效力（第265、318–319段）。'],
+   ['concave','孟加拉海岸內凹，等距線造成截斷效應','yes','海岸凹入本身不必然是相關情況；但本案暫定等距線截斷了孟加拉向海的延伸，需要調整。調整也不能對緬甸造成反向扭曲，因此從 X 點起改採約 215° 的方位線（第292–297、325–335段）。'],
+   ['bengal','孟加拉沉積系統（海床地質）應納入考量','no','200 浬以內，單一界線的位置與方向由海岸地理決定，不是海床的地質或地形（第322段）。200 浬以外，自然延伸也不是獨立標準，權利依第76條第4項的大陸邊外緣決定（第435–437段）。'],
+   ['noadj','等距線不需要任何調整','no','法庭認定海岸凹入造成的截斷效應是需要調整的相關情況（第297段）。']];
+  let html=`<p class="kicker">判例單元</p><h2>孟加拉／緬甸案（國際海洋法法庭，2012）</h2>`+stepBar;
+  if(c.step===1){G=PROV;view={after:()=>bbDraw({india:true})};legend([['#c9d7b4','孟加拉'],['#ecd6a8','緬甸'],['rgba(150,150,150,.35)','印度（第三國）']]);
+    html+=`<div class="card"><p><b>怎麼來到法庭</b>：孟加拉於 2009 年 10 月 8 日提出請求；緬甸（2009 年 11 月 4 日）與孟加拉（2009 年 12 月 12 日）先後聲明接受國際海洋法法庭的管轄。孟加拉於 12 月 14 日通知法庭，案件登記為第16號案。判決於 2012 年 3 月 14 日作成。</p>
+    <p><b>請求</b>：劃定兩國的領海、專屬經濟海域與大陸礁層界線，包括 200 浬以外的大陸礁層。</p></div>
+    <div class="card"><p><b>三個地理特徵</b></p><p>1. <b>孟加拉的海岸向內凹</b>，位於孟加拉灣頂端。</p>
+    <p>2. <b>聖馬丁島</b>屬於孟加拉，位於兩國陸地邊界終點西南約 6.5 浬，面積約 8 平方公里、約 7,000 名常住居民（孟加拉提出的數字）。</p>
+    <p>3. <b>孟加拉沉積系統</b>：孟加拉灣海床覆蓋厚厚的沉積層。</p></div>
+    <div class="card task"><h3>想一想</h3><p>海圖上，孟加拉和緬甸的海域是依等距原則劃分的。孟加拉向南延伸的空間，被兩側的鄰國擠壓到什麼程度？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="bbNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){G=lineG(c.h,c.eff);view={regions:true,handles:c.h,after:()=>bbDraw({india:true})};legend([[CA,'孟加拉海域'],[CB,'緬甸海域'],['#ff7a59','你的主張線（可拖曳）']]);
+    const s=stats(G);
+    html+=`<p>選擇你代表的國家，拖曳珊瑚色圓點畫出你主張的界線，再選出你的論點。</p>
+    <div class="seg" id="bbSide">${[['BD','代表孟加拉'],['MM','代表緬甸']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <h3>聖馬丁島在專屬經濟海域劃界中的效力</h3><div class="seg" id="bbEff">${[['ts','只有 12 浬領海'],['full','完整計入']].map(([k,t])=>`<button data-e="${k}" aria-pressed="${c.eff===k}">${t}</button>`).join('')}</div>
+    ${bars([['孟加拉',s.a,s.b,`${pct(s.a,s.b)}%（示意）`]])}
+    <h3>你的論點（可複選）</h3>
+    ${ARGS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="bba" value="${k}" ${c.args.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <label>你的主要理由<textarea id="bbWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="bbBack">← 案情</button><button class="primary" id="bbSubmit" ${c.side?'':'disabled'}>提交主張，看法庭怎麼判 →</button></div>`}
+  if(c.step===3){G=COURT;GEQ=PROV;view={regions:true,eq:true,after:()=>bbDraw({india:true,court:true,grey:true,G:COURT})};
+    legend([[CA,'孟加拉海域'],[CB,'緬甸海域'],['#7d8d98','暫定等距線（示意）'],['#1b2a35','判決界線'],['rgba(140,80,190,.75)','灰色區域（示意）']]);
+    html+=`<p>國際海洋法法庭劃定領海、專屬經濟海域與大陸礁層的界線（主文第4、5項，均為 21 票對 1 票）。</p>
+    <div class="card"><p><b>你的論點，法庭怎麼看？</b></p>${ARGS.map(([k,t,v,r])=>`<p style="${c.args.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="${v==='yes'?'good':'warn'}">${v==='yes'?'法庭採納':'法庭不採'}</span>${c.args.includes(k)?'<span class="mute">（你主張了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    <div class="card"><p><b>不成比例檢驗</b>　相關海岸：孟加拉約 413 公里、緬甸約 587 公里，比例約 1：1.42。分得的海域：孟加拉約 111,631 平方公里、緬甸約 171,832 平方公里，比例約 1：1.54。法庭認為沒有顯著不成比例（第498–499段）。</p></div>
+    <div class="card"><p><b>200 浬以外與「灰色區域」</b>　215° 方位線在距孟加拉 200 浬之後繼續延伸，直到可能影響第三國權利的海域（主文第6項，19 票對 3 票）。界線南側出現一塊距孟加拉 200 浬以外、但仍在緬甸 200 浬以內的區域（紫色；因海岸線簡化，本示意圖只在 200 浬標記旁顯示一小塊，實際範圍請看判決附圖）。在這裡兩國只有大陸礁層重疊：界線劃分海床與底土，但不限制緬甸對上覆水域的權利；兩國應適當顧及對方的權利，可以透過協議或合作安排處理（第463–476段）。</p></div>${src}
+    <div class="pager"><button id="bbBack">← 你的主張</button><button class="primary" id="bbNext">比較與反思 →</button></div>`}
+  if(c.step===4){const SG=lineG(c.h,c.eff),ss=stats(SG),cs=stats(COURT);G=COURT;view={regions:true,after:()=>{bbDraw({india:true,court:true});pline(c.h,'#ff7a59',4,[10,6])}};
+    legend([[CA,'孟加拉海域（判決）'],[CB,'緬甸海域（判決）'],['#1b2a35','判決界線'],['#ff7a59','你的主張線']]);
+    const diff=pct(ss.a,ss.b)-pct(cs.a,cs.b),me=c.side==='BD'?'孟加拉':'緬甸';
+    html+=`<p>你代表<b>${me}</b>。珊瑚色虛線是你的主張，深色實線是判決界線。</p>
+    ${bars([['你的主張',ss.a,ss.b,`孟加拉 ${pct(ss.a,ss.b)}%`],['判決',cs.a,cs.b,`孟加拉 ${pct(cs.a,cs.b)}%`]])}
+    <p class="mute">百分比是本示意海圖上的面積分配，不是判決的數字。判決的海域比例約 1：1.54。</p>
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給孟加拉約 ${diff} 個百分點。`:`你的主張比判決多給緬甸約 ${-diff} 個百分點。`}</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 聖馬丁島在領海劃界有完整效力，在專屬經濟海域劃界卻沒有效力。同一座島，為什麼在兩個海域得到不同的對待？</p>
+    <p>2. 法庭沒有放棄等距線，而是在第二階段用 215° 方位線修正截斷效應。對照北海案「等距原則不是習慣法」的立場，兩案處理凹入海岸的方式有什麼異同？</p>
+    <p>3. 灰色區域裡，海床歸孟加拉、水體仍屬緬甸的專屬經濟海域。兩國在這裡可能發生哪些衝突？需要什麼樣的合作安排？</p></details>
+    <div class="pager"><button id="bbBack">← 法庭怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#bbSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#bbNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#bbBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){
+    document.querySelectorAll('#bbSide button').forEach(b=>b.onclick=()=>{c.side=b.dataset.k;c.why=$('#bbWhy').value;UNITS[unit].build();draw()});
+    document.querySelectorAll('#bbEff button').forEach(b=>b.onclick=()=>{c.eff=b.dataset.e;c.h=initH(c.eff);c.why=$('#bbWhy').value;UNITS[unit].build();draw()});
+    document.querySelectorAll('.bba').forEach(x=>x.onchange=()=>{c.args=[...document.querySelectorAll('.bba:checked')].map(i=>i.value)});
+    $('#bbWhy').oninput=e=>c.why=e.target.value;
+    $('#bbSubmit').onclick=()=>{c.why=$('#bbWhy').value;c.done=true;c.step=3;UNITS[unit].build();draw()};
+    drag.hit=(x,y)=>{let bi=-1,bd=30;c.h.forEach(([hx,hy],i)=>{const d=Math.hypot(hx-x,hy-y);if(d<bd){bd=d;bi=i}});return bi>=0?(drag.idx=bi,true):false};
+    drag.onMove=x=>{c.h[drag.idx][0]=Math.max(0,Math.min(W,x));G=lineG(c.h,c.eff);view.handles=c.h;draw()};
+    drag.onUp=()=>{c.why=$('#bbWhy').value;UNITS[unit].build();draw()}}
+  else drag.hit=null;
+}},
+
+{tab:'判例：尼加拉瓜／哥倫比亞案',t:'判例：尼加拉瓜／哥倫比亞案',build(){
+  const c=st.nc=st.nc||{step:1,side:null,main:'median',small:'full',qs:null,args:[],why:'',done:false};
+  load(NC);if(!NC_P)ncPre();
+  $('#mapNote').textContent='判例單元：國名為真實國家；海岸線與地物位置為示意，界線形狀依判決描述繪製。';
+  const COURT=ncField(null,null,true);const pctC=g=>{let a=0,b=0;for(let k=0;k<g.length;k++){if(Number.isNaN(g[k]))continue;g[k]>0?b++:a++}return{a,b}};
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="ncSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 2012 年 11 月 19 日判決、判決摘要及新聞稿 No. 2012/33；<a href="https://www.icj-cij.org/case/124" target="_blank" rel="noopener">國際法院案件頁面</a>。海岸線與地物位置為示意，界線形狀依判決描述繪製，沒有逐一標出界點座標；灰色是本示意圖不處理的海域（涉及第三國）。</p>';
+  const ARGS=[
+   ['encl','聖安德烈斯等島嶼應被圈圍，只給 12 浬領海（尼加拉瓜的主張）','no','法院不採圈圍做法：在相關區域內，哥倫比亞的每一座島嶼都可以主張 12 浬領海，主要島嶼的權利不限於領海。'],
+   ['median','島嶼與尼加拉瓜海岸之間直接畫中間線（哥倫比亞的主張）','no','中間線會截斷尼加拉瓜向東延伸的海域。法院在西側改用加權線：哥倫比亞基點權重 1、尼加拉瓜基點權重 3；北、南兩側再沿緯線向東延伸到距尼加拉瓜 200 浬。'],
+   ['ratio','兩國相關海岸長度懸殊，界線應該調整','yes','法院認為尼加拉瓜的相關海岸是哥倫比亞的八倍以上（約 1：8.2），這是調整界線的重要因素。'],
+   ['qsfull','基塔蘇埃尼奧、塞拉納在劃界中應有完整效力','no','兩者只得到 12 浬領海：界線沿著從 QS 32（及其 12 浬內的低潮高地）與塞拉納礁等量起的 12 浬弧線，被圈在尼加拉瓜的海域中（主文第5項，全票）。'],
+   ['qsrock','基塔蘇埃尼奧全是低潮高地，不能主張任何海域','no','法院依證據認定 QS 32 在高潮時仍露出水面，是可以主張領海的島嶼；其餘多為低潮高地（第13條）。']];
+  let html=`<p class="kicker">判例單元</p><h2>尼加拉瓜訴哥倫比亞：領土與海洋爭端（國際法院，2012）</h2>`+stepBar;
+  if(c.step===1){G=null;view={after:()=>ncDraw({})};legend([['#c9d7b4','尼加拉瓜'],['#ecd6a8','哥倫比亞的島嶼與礁'],['#2f5f8a','距尼加拉瓜 200 浬'],['rgba(150,150,150,.25)','本圖不處理的海域']]);
+    html+=`<div class="card"><p><b>案情</b>：尼加拉瓜於 2001 年 12 月 6 日起訴。爭議有兩部分：</p>
+    <p>1. <b>主權</b>：加勒比海上的阿爾布克爾克、新浦礁、東南東礁、基塔蘇埃尼奧、朗卡多、塞拉納、塞拉尼亞等地物屬於哪一國。</p>
+    <p>2. <b>劃界</b>：聖安德烈斯、普羅維登西亞等哥倫比亞島嶼，位在尼加拉瓜海岸前方約 100 浬，遠離哥倫比亞本土。兩國的海域要怎麼劃？</p></div>
+    <div class="card"><p><b>這個案子同時有「權利」和「效力」的問題</b></p><p>權利：基塔蘇埃尼奧有沒有任何地物在高潮時露出水面？是島嶼還是低潮高地？</p><p>效力：這些島嶼離尼加拉瓜近、離哥倫比亞本土遠，劃界時該給多少影響力？</p></div>
+    <div class="card task"><h3>想一想</h3><p>如果在尼加拉瓜和哥倫比亞島嶼之間直接畫中間線，尼加拉瓜向東的海域會剩下多少？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="ncNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){G=ncField(c.main,c.small,false);const s=pctC(G);view={regions:true,line:true,after:()=>ncDraw({labels:false})};
+    legend([[CA,'尼加拉瓜海域'],[CB,'哥倫比亞海域'],['#1b2a35','你的界線']]);
+    html+=`<p>選擇你代表的國家，再決定兩類地物的效力，海圖會即時算出結果。</p>
+    <div class="seg" id="ncSide">${[['NI','代表尼加拉瓜'],['CO','代表哥倫比亞']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <h3>權利：基塔蘇埃尼奧（QS 32）</h3><div class="seg" id="ncQs">${[['isl','高潮時露出水面的島嶼'],['lte','只是低潮高地']].map(([k,t])=>`<button data-q="${k}" aria-pressed="${c.qs===k}">${t}</button>`).join('')}</div>
+    <h3>效力：聖安德烈斯、普羅維登西亞等主要島嶼</h3><div class="seg" id="ncMain">${[['median','完整效力（中間線）'],['weighted','加權（尼加拉瓜 3：哥倫比亞 1）'],['enclave','圈圍，只給 12 浬']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${c.main===k}">${t}</button>`).join('')}</div>
+    <h3>效力：基塔蘇埃尼奧、塞拉納</h3><div class="seg" id="ncSmall">${[['full','完整效力'],['ts','只給 12 浬']].map(([k,t])=>`<button data-s="${k}" aria-pressed="${c.small===k}">${t}</button>`).join('')}</div>
+    ${bars([['海域分配',s.a,s.b,`哥倫比亞 ${pct(s.b,s.a)}%`]])}
+    <h3>你的論點（可複選）</h3>
+    ${ARGS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="nca" value="${k}" ${c.args.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <label>你的主要理由<textarea id="ncWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="ncBack">← 案情</button><button class="primary" id="ncSubmit" ${c.side&&c.qs?'':'disabled'}>${c.side&&c.qs?'提交主張，看法院怎麼判 →':'請先選國家與 QS 32 的地位'}</button></div>`}
+  if(c.step===3){G=COURT;const s=pctC(G);view={regions:true,line:true,after:()=>ncDraw({})};
+    legend([[CA,'尼加拉瓜海域'],[CB,'哥倫比亞海域'],['#1b2a35','判決界線（示意）']]);
+    html+=`<p><b>主權</b>：七個爭議地物都屬於哥倫比亞（全票）。<b>劃界</b>：法院劃定單一海洋界線（全票）。</p>
+    <div class="card"><p><b>QS 32 的地位：</b><span class="${c.qs==='isl'?'good':'warn'}">${c.qs==='isl'?'你判斷對了。':'你的判斷和法院不同。'}</span>法院依證據認定 QS 32 在高潮時仍露出水面，所以可以主張 12 浬領海；基塔蘇埃尼奧其他地物則是低潮高地。</p></div>
+    <div class="card"><p><b>你的論點，法院怎麼看？</b></p>${ARGS.map(([k,t,v,r])=>`<p style="${c.args.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="${v==='yes'?'good':'warn'}">${v==='yes'?'法院採納':'法院不採'}</span>${c.args.includes(k)?'<span class="mute">（你主張了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    <div class="card"><p><b>不成比例檢驗</b>：相關海岸約 1：8.2，界線把相關區域分成約 1：3.44，都對尼加拉瓜有利。法院認為沒有造成不公平的不成比例。</p>
+    <p><b>大陸礁層</b>：尼加拉瓜主張 200 浬外大陸礁層，要求與哥倫比亞的大陸礁層平分。法院認為這項請求可以受理（14 票對 1 票），但不予支持（全票）。這就是後來 2023 年判決的前因（見「基礎 海域權利」第 4 步）。</p>
+    <p class="mute">本示意圖的面積比：哥倫比亞 ${pct(s.b,s.a)}%。示意圖簡化了界線與區域，數字不會等於判決的 1：3.44。</p></div>${src}
+    <div class="pager"><button id="ncBack">← 你的主張</button><button class="primary" id="ncNext">比較與反思 →</button></div>`}
+  if(c.step===4){const SG=ncField(c.main,c.small,false),ss=pctC(SG),cs=pctC(COURT);G=COURT;
+    view={regions:true,line:true,after:()=>{ncDraw({labels:false});contour(SG,'#ff7a59',3,[10,6])}};
+    legend([[CA,'尼加拉瓜海域（判決）'],[CB,'哥倫比亞海域（判決）'],['#1b2a35','判決界線（示意）'],['#ff7a59','你的界線']]);
+    const me=c.side==='NI'?'尼加拉瓜':'哥倫比亞',diff=pct(ss.b,ss.a)-pct(cs.b,cs.a);
+    html+=`<p>你代表<b>${me}</b>。珊瑚色虛線是你的界線，深色實線是判決界線（示意）。</p>
+    ${bars([['你的主張',ss.a,ss.b,`哥倫比亞 ${pct(ss.b,ss.a)}%`],['判決',cs.a,cs.b,`哥倫比亞 ${pct(cs.b,cs.a)}%`]])}
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給哥倫比亞約 ${diff} 個百分點。`:`你的主張比判決多給尼加拉瓜約 ${-diff} 個百分點。`}</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 法院沒有否定聖安德烈斯等島嶼的權利，卻用加權線和緯線限制它們的效力。這和孟加拉／緬甸案對聖馬丁島的處理，有什麼相同和不同？</p>
+    <p>2. 基塔蘇埃尼奧只因為一個在高潮時露出水面的小地物，就得到 12 浬領海。你認為「權利」的門檻這麼低，合理嗎？</p>
+    <p>3. 判決後，兩國又在 2022 年（直線基線、整合鄰接區）和 2023 年（外大陸礁層）兩度回到法院。一個判決為什麼沒有結束爭端？</p></details>
+    <div class="pager"><button id="ncBack">← 法院怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#ncSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#ncNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#ncBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){const keep=()=>{c.why=$('#ncWhy').value};
+    document.querySelectorAll('#ncSide button').forEach(b=>b.onclick=()=>{keep();c.side=b.dataset.k;UNITS[unit].build();draw()});
+    document.querySelectorAll('#ncQs button').forEach(b=>b.onclick=()=>{keep();c.qs=b.dataset.q;UNITS[unit].build();draw()});
+    document.querySelectorAll('#ncMain button').forEach(b=>b.onclick=()=>{keep();c.main=b.dataset.m;UNITS[unit].build();draw()});
+    document.querySelectorAll('#ncSmall button').forEach(b=>b.onclick=()=>{keep();c.small=b.dataset.s;UNITS[unit].build();draw()});
+    document.querySelectorAll('.nca').forEach(x=>x.onchange=()=>{c.args=[...document.querySelectorAll('.nca:checked')].map(i=>i.value)});
+    $('#ncWhy').oninput=e=>c.why=e.target.value;
+    $('#ncSubmit').onclick=()=>{keep();c.done=true;c.step=3;UNITS[unit].build();draw()}}
+}},
+
+quickCase({id:'gc',tab:'判例：迦納／象牙海岸案',title:'迦納與象牙海岸大西洋海洋劃界案（國際海洋法法庭特別分庭，2017）',scen:GC,who:'特別分庭',
+  note:'判例單元：國名為真實國家；海岸線、油田位置為示意。起點與界線方位依判決主文，點 A–F 省略。',
+  legend:s=>[['#7d8d98','等距線（示意）','dash'],['rgba(30,30,30,.12)','油田（示意）']].concat(s>=3?[['#1b2a35','判決界線（示意）']]:[]),
+  draw:gcDraw,
+  intro:`<div class="card"><p><b>案情</b>：兩國於 2014 年 12 月 3 日以特別協定，把大西洋海洋邊界爭端交給國際海洋法法庭特別分庭。</p>
+  <p><b>迦納</b>：兩國的石油特許區數十年來都以一條大致等距的線為界，這就是雙方默示同意的「習慣等距界線」，象牙海岸也不能反悔（禁反言）。</p>
+  <p><b>象牙海岸</b>：沒有任何協議；迦納在爭議海域單方進行石油活動，違反第83條。2015 年 4 月 25 日，特別分庭應象牙海岸聲請發布臨時措施命令。</p></div>
+  <div class="card task"><h3>想一想</h3><p>對照秘魯／智利案和索馬利亞／肯亞案：長期一致的石油特許實踐，足以證明默示協議嗎？</p></div>`,
+  qs:[['tacit','兩國以等距線區隔石油特許區的長期實踐，構成默示協議嗎？',[['y','構成'],['n','不構成']],'n','特別分庭全票認定沒有默示協議，也駁回迦納的禁反言主張。'],
+   ['line','界線怎麼走？',[['ghana','完全依迦納主張的「習慣等距界線」'],['new','由特別分庭自行劃定單一界線']],'new','特別分庭從 BP 55+ 起，經 A 至 F 點，再自 F 點以方位 191°38\'06.7" 延伸到大陸礁層外部界限，同時適用領海、專屬經濟海域與大陸礁層（全票）。'],
+   ['art83','迦納在爭議海域的石油活動，違反第83條第1項、第3項嗎？',[['y','違反'],['n','沒有違反']],'n','特別分庭全票認定迦納沒有違反第83條第1項、第3項，也沒有侵害象牙海岸的主權權利，並且遵守了臨時措施命令。']],
+  ruling:`<div class="card"><p><b>判決</b>：七項主文全部全票通過。</p></div>`,
+  src:`<p class="mute">資料來源：國際海洋法法庭特別分庭 2017 年 9 月 23 日判決及新聞稿 ITLOS/Press 264；<a href="https://www.itlos.org/en/main/cases/list-of-cases/case-no-23/" target="_blank" rel="noopener">國際海洋法法庭案件頁面</a>。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 蓋亞那／蘇利南案，兩國都被認定違反第83條第3項；本案迦納卻沒有違反。你認為差別可能在哪裡？（提示：想想臨時措施命令的角色）</p><p>2. 本案、秘魯案、索馬利亞案都涉及「默示協議」，只有秘魯案成立。成立的門檻是什麼？</p></details>`}),
+{tab:'判例：秘魯／智利案',t:'判例：秘魯／智利案',build(){
+  const c=st.pc=st.pc||{step:1,side:null,ev:[],L:200,why:'',done:false};
+  load(PC);if(!PC_B)pcPts();
+  $('#mapNote').textContent='判例單元：國名為真實國家；海岸線為示意。法院沒有指定界點座標，A、B、C 依判決描述的方法示意繪製。';
+  const COURT=pcField(80);const cnt=g=>{let a=0,b=0;for(let k=0;k<g.length;k++){if(Number.isNaN(g[k]))continue;g[k]>0?b++:a++}return{a,b}};
+  const EV=[
+   ['p47','1947 年兩國各自的總統宣告：主張 200 浬海域','no','兩國都同意這兩份宣告沒有劃定界線；它們是單方、暫時性的宣告，看不出兩國對劃界有共同的看法。'],
+   ['s52','1952 年《聖地牙哥宣言》（秘魯、智利、厄瓜多）','part','法院認為這是條約，但沒有沿緯線劃定兩國之間的側向界線；它處理了部分島嶼與大陸海域的界限，也許反映了各國對海洋界線的一般共識。'],
+   ['a54','1954 年《特別海洋邊界區協定》：在「構成海洋邊界的緯線」兩側各 10 浬設容忍區','yes','關鍵證據。協定承認已經有一條沿緯線的海洋邊界，但沒有說明何時、如何協議。法院因此推定，之前已存在默示協議，1954 年協定把它「鞏固」了。'],
+   ['l68','1968–1969 年兩國合作建燈塔，標示從界碑一號出發的緯線','yes','法院認為這是界線沿著緯線走的有力證據，也據此決定起點：通過界碑一號的緯線與低潮線的交點。'],
+   ['fish','1950 年代的漁業活動','part','當時主要是小船在離岸約 60 浬內捕魚；從阿里卡出港的漁船約在 57 浬內就不會越過緯線，伊洛的漁船最遠可到約 100 浬。漁業證據不是決定性的，但支持「兩國當時沒有預期界線延伸到 200 浬」。']];
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="pcSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 2014 年 1 月 27 日判決及新聞稿 No. 2014/2；<a href="https://www.icj-cij.org/case/137" target="_blank" rel="noopener">國際法院案件頁面</a>。海岸線為示意；法院沒有指定精確座標，兩國於 2014 年 3 月 25 日另行確認座標。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>秘魯訴智利：海洋爭端（國際法院，2014）</h2>`+stepBar;
+  if(c.step===1){G=null;view={after:()=>pcDraw({})};legend([['#c9d7b4','秘魯'],['#ecd6a8','智利'],['#2f5f8a','距秘魯 200 浬','dash'],['#a85a2a','距智利 200 浬','dash']]);
+    html+=`<div class="card"><p><b>案情</b>：秘魯於 2008 年 1 月 16 日起訴。秘魯的海岸往西北走，智利的海岸往南走。</p>
+    <p><b>智利</b>：兩國早就協議，海洋邊界沿著陸地邊界終點的緯線，一路向西延伸 200 浬。</p>
+    <p><b>秘魯</b>：兩國從來沒有協議過海洋邊界，應由法院依等距線劃界。</p></div>
+    <div class="card"><p><b>這個案子的重點不是畫線，而是證據</b>：兩國之間有沒有「協議」？如果有，是什麼形式、延伸多遠？</p>
+    <p>第74條、第83條都要求先以協議劃界。協議不一定是一份正式的劃界條約，也可能是從各種文件和實踐推定出來的「默示協議」。</p></div>
+    <div class="card task"><h3>想一想</h3><p>海圖上的虛線是通過界碑一號的緯線。如果界線沿著它一路走到 200 浬，秘魯會少掉哪一塊海域？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="pcNext">下一步：檢視證據 →</button></div>`}
+  if(c.step===2){G=pcField(c.L);const s=cnt(G),A=pcA(Math.min(c.L,230));view={regions:true,line:true,after:()=>{pcDraw({});ctx.beginPath();ctx.arc(A[0],A[1],7,0,7);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}};
+    legend([[CA,'秘魯海域'],[CB,'智利海域'],['#1b2a35','你的界線'],['#ff7a59','緯線段的終點']]);
+    html+=`<p>選擇你代表的國家，勾選你認為能證明「兩國已協議海洋邊界」的證據，再決定沿緯線的界線延伸多遠。</p>
+    <div class="seg" id="pcSide">${[['PE','代表秘魯'],['CL','代表智利']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <h3>證據（可複選）</h3>
+    ${EV.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="pce" value="${k}" ${c.ev.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <h3>沿緯線的界線長度：${c.L===0?'0（沒有協議，從起點就用等距線）':c.L>=200?'200 浬（智利的主張）':c.L+' 浬'}</h3>
+    <input type="range" id="pcL" min="0" max="200" step="10" value="${c.L}">
+    <p class="mute">緯線段結束後，界線改走等距線，直到距智利 200 浬，再沿智利的 200 浬界限走。</p>
+    ${bars([['海域分配',s.a,s.b,`秘魯 ${pct(s.a,s.b)}%`]])}
+    <label>你的主要理由<textarea id="pcWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="pcBack">← 案情</button><button class="primary" id="pcSubmit" ${c.side?'':'disabled'}>${c.side?'提交主張，看法院怎麼判 →':'請先選擇國家'}</button></div>`}
+  if(c.step===3){G=COURT;view={regions:true,line:true,after:()=>pcDraw({court:true})};
+    legend([[CA,'秘魯海域'],[CB,'智利海域'],['#1b2a35','判決界線（示意）']]);
+    html+=`<p>法院認定：兩國之間存在一條沿緯線的協議界線，但不是 200 浬，而是 <b>80 浬</b>。</p>
+    <div class="card"><p><b>你挑的證據，法院怎麼看？</b></p>${EV.map(([k,t,v,r])=>`<p style="${c.ev.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="${v==='yes'?'good':v==='part'?'':'warn'}">${v==='yes'?'證明協議存在':v==='part'?'部分相關':'不能證明'}</span>${c.ev.includes(k)?'<span class="mute">（你選了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    <div class="card"><p><b>判決主文</b></p>
+    <p>1. 起點：通過界碑一號的緯線與低潮線的交點（15 票對 1 票）。</p>
+    <p>2. 第一段沿這條緯線向西（15 票對 1 票），到距起點 80 浬的 A 點為止（10 票對 6 票）。</p>
+    <p>3. 從 A 點起，改依三階段法畫等距線到 B 點（距智利基線 200 浬），再沿智利的 200 浬界限到兩國 200 浬交會的 C 點（10 票對 6 票）。法院認為不需要調整，也沒有明顯不成比例。</p>
+    <p><b>界線的性質</b>：1947、1952 年的主張同時涵蓋海床與上覆水域，所以這條默示協議的界線是「全功能」的單一界線。</p></div>${src}
+    <div class="pager"><button id="pcBack">← 你的主張</button><button class="primary" id="pcNext">比較與反思 →</button></div>`}
+  if(c.step===4){const SG=pcField(c.L),ss=cnt(SG),cs=cnt(COURT);G=COURT;view={regions:true,line:true,after:()=>{pcDraw({court:true});contour(SG,'#ff7a59',3,[10,6])}};
+    legend([[CA,'秘魯海域（判決）'],[CB,'智利海域（判決）'],['#1b2a35','判決界線（示意）'],['#ff7a59','你的界線']]);
+    const me=c.side==='PE'?'秘魯':'智利',diff=pct(ss.a,ss.b)-pct(cs.a,cs.b);
+    const hit=EV.filter(e=>e[2]==='yes').every(e=>c.ev.includes(e[0])),wrong=c.ev.filter(k=>EV.find(e=>e[0]===k)[2]==='no');
+    html+=`<p>你代表<b>${me}</b>，主張沿緯線 ${c.L} 浬。法院認定 80 浬。</p>
+    ${bars([['你的主張',ss.a,ss.b,`秘魯 ${pct(ss.a,ss.b)}%`],['判決',cs.a,cs.b,`秘魯 ${pct(cs.a,cs.b)}%`]])}
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給秘魯約 ${diff} 個百分點。`:`你的主張比判決多給智利約 ${-diff} 個百分點。`}</p>
+    <p>${hit?'你選到了法院認為最關鍵的兩項證據（1954 年協定、燈塔安排）。':'法院認為最關鍵的證據是 1954 年協定和 1968–1969 年燈塔安排，你還沒有全部選到。'}${wrong.length?'你選的 1947 年宣告，法院認為不能證明界線存在。':''}</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 1954 年協定沒有說界線怎麼來的，法院卻推定之前有默示協議。你覺得「推定協議存在」的門檻應該多高？</p>
+    <p>2. 法院用 1950 年代的漁業活動來判斷界線長度。用當年的漁船航程決定今天 200 浬時代的界線，合理嗎？</p>
+    <p>3. 對照北海案：那時法院強調劃界要靠協議。本案的協議是「推定」出來的，兩者對「協議」的理解有什麼不同？</p></details>
+    <div class="pager"><button id="pcBack">← 法院怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#pcSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#pcNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#pcBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){const keep=()=>{c.why=$('#pcWhy').value};
+    document.querySelectorAll('#pcSide button').forEach(b=>b.onclick=()=>{keep();c.side=b.dataset.k;UNITS[unit].build();draw()});
+    document.querySelectorAll('.pce').forEach(x=>x.onchange=()=>{c.ev=[...document.querySelectorAll('.pce:checked')].map(i=>i.value)});
+    $('#pcL').onchange=e=>{keep();c.L=+e.target.value;UNITS[unit].build();draw()};
+    $('#pcWhy').oninput=e=>c.why=e.target.value;
+    $('#pcSubmit').onclick=()=>{keep();c.done=true;c.step=3;UNITS[unit].build();draw()}}
+}},
+
+{tab:'判例：蓋亞那／蘇利南案',t:'判例：蓋亞那／蘇利南案',build(){
+  const c=st.gs=st.gs||{step:1,ans:{},done:false};
+  load(GS);$('#mapNote').textContent='判例單元：國名為真實國家；海岸線為示意。界點 2、3、19 依仲裁判斷座標繪製，點 3 到點 19 之間省略中間各點、以虛線示意；鑽井平台為約略位置。';
+  const BK=[['ok','可以單方進行'],['agr','須先取得協議'],['bad','違反義務或違法']];
+  const SC=[
+   ['seis','蓋亞那授權公司在爭議海域做震測（地震探勘）','ok','震測不會對海洋環境造成永久性的物理改變，可以單方進行（第467、480–481段）。'],
+   ['drill','蓋亞那授權公司在爭議海域鑽探探勘井','agr','會造成永久性物理改變的單方行為，必須依雙方協議進行（第467段）。仲裁庭也指出，有些探勘鑽井可能造成永久損害（第481段）。'],
+   ['press','蓋亞那只透過新聞發布消息，沒有正式通知蘇利南，就準備鑽井','bad','蓋亞那應及早、直接、正式通知蘇利南，尋求合作，並提議分享成果和收益；2000 年 6 月 2 日才邀請會談「本身並不足夠」。仲裁庭認定蓋亞那違反第74條第3項、第83條第3項（第477、486段）。'],
+   ['navy','蘇利南派巡邏艇要求鑽井平台 12 小時內離開，否則後果自負','bad','仲裁庭認為這是明確表示可能使用武力，比較像軍事行動的威脅，而不是一般的執法活動，違反《聯合國海洋法公約》、《聯合國憲章》和一般國際法（第439、445段）。'],
+   ['note','蘇利南透過外交照會要求停止活動，並接受對方的會談邀請','ok','這是仲裁庭期待的做法：蘇利南應積極把對方帶到談判桌，至少接受 6 月 2 日的邀請並善意談判，也可以把停止鑽井當作談判條件（第476段）。'],
+   ['pm','蘇利南依第290條聲請臨時措施，要求停止鑽井','ok','仲裁庭指出，蘇利南可以利用第十五部分的強制爭端解決程序，並聲請臨時措施（第484段）。'],
+   ['ignore','蘇利南拒絕會談，也不提任何臨時安排','bad','蘇利南沒有盡一切努力達成臨時安排，同樣違反第74條第3項、第83條第3項（第476、486段）。']];
+  const answered=SC.filter(s=>c.ans[s[0]]).length;
+  const steps=['1 案情','2 你的判斷','3 仲裁庭怎麼判','4 劃界結果與反思'];
+  const stepBar=`<div class="seg" id="gsSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：依《聯合國海洋法公約》附件七組成的仲裁庭 2007 年 9 月 17 日仲裁判斷（常設仲裁法院擔任書記處）；<a href="https://pca-cpa.org/en/cases/9/" target="_blank" rel="noopener">常設仲裁法院案件頁面</a>。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>蓋亞那訴蘇利南（附件七仲裁，2007）</h2>`+stepBar;
+  if(c.step===1){G=null;view={after:()=>gsDraw({disp:true})};legend([['rgba(140,80,190,.35)','兩國主張重疊的爭議海域'],['#a85a2a','蘇利南主張線','dash'],['#2f5f8a','蓋亞那主張線','dash'],['#ff7a59','鑽井平台','dot']]);
+    html+=`<div class="card"><p><b>背景</b>：兩國海岸相鄰，以柯蘭太因河為界。蘇利南主張界線沿 N10°E 方向延伸；蓋亞那主張沿 N34°E 延伸。兩線之間是重疊的爭議海域，有石油蘊藏。</p>
+    <p><b>事件</b>：蓋亞那把爭議海域劃入石油特許區，加拿大公司 CGX 在 1999 年做過震測。2000 年 6 月 3 日，CGX 的鑽井平台準備鑽探，兩艘蘇利南海軍巡邏艇抵達，命令平台 12 小時內離開。平台撤離，之後沒有再回來。</p>
+    <p><b>仲裁</b>：蓋亞那於 2004 年依《聯合國海洋法公約》附件七提起仲裁，請求劃界，並主張蘇利南違法使用武力威脅。</p></div>
+    <div class="card"><p><b>本案的重點：劃界之前，雙方可以做什麼？</b></p>
+    <p>第74條第3項、第83條第3項：在達成劃界協議之前，有關國家應基於諒解和合作精神，盡一切努力作出實際性的臨時安排，並在過渡期間不危害或阻礙最後協議的達成。</p></div>
+    <div class="card task"><h3>想一想</h3><p>如果你是蓋亞那，石油公司已經準備好鑽井；如果你是蘇利南，對方的鑽井平台就在你主張的海域裡。你會怎麼做？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="gsNext">下一步：你的判斷 →</button></div>`}
+  if(c.step===2){G=null;view={after:()=>gsDraw({disp:true})};legend([['rgba(140,80,190,.35)','爭議海域'],['#ff7a59','鑽井平台','dot']]);
+    html+=`<p>下面是爭議海域裡可能發生的七種行為。依第74條第3項、第83條第3項，替每一種行為分類。</p>
+    ${SC.map(([id,t])=>`<div class="card"><p><b>${t}</b></p><div class="seg" data-id="${id}">${BK.map(([k,l])=>`<button data-k="${k}" aria-pressed="${c.ans[id]===k}">${l}</button>`).join('')}</div></div>`).join('')}
+    <div class="pager"><button id="gsBack">← 案情</button><button class="primary" id="gsSubmit" ${answered===SC.length?'':'disabled'}>${answered===SC.length?'看仲裁庭怎麼判 →':`還有 ${SC.length-answered} 題未分類`}</button></div>`}
+  if(c.step===3){G=null;view={after:()=>gsDraw({disp:true})};legend([['rgba(140,80,190,.35)','爭議海域'],['#ff7a59','鑽井平台','dot']]);
+    const right=SC.filter(s=>c.ans[s[0]]===s[2]).length;
+    html+=`<p>你答對 <b>${right} / ${SC.length}</b> 題。</p>
+    ${SC.map(([id,t,a,r])=>`<div class="card"><p><b>${t}</b></p><p>你的分類：${BK.find(b=>b[0]===c.ans[id])[1]}　<span class="${c.ans[id]===a?'good':'warn'}">${c.ans[id]===a?'和仲裁庭一致':'仲裁庭的看法：'+BK.find(b=>b[0]===a)[1]}</span></p><p>${r}</p></div>`).join('')}
+    <div class="card"><p><b>仲裁庭的結論</b></p>
+    <p>1. 2000 年 6 月 3 日驅離 CGX 鑽井平台，構成武力威脅，違反《聯合國海洋法公約》、《聯合國憲章》和一般國際法。但蓋亞那的賠償請求因損害未獲證明而被駁回。</p>
+    <p>2. <b>兩國都</b>違反了盡一切努力達成臨時安排、不危害或阻礙最後協議的義務。</p>
+    <p>3. 判斷標準：會對海洋環境造成<b>永久性物理改變</b>的單方行為（例如油氣開採），必須依雙方協議進行；震測這類不會造成永久改變的活動則可以單方進行。</p></div>${src}
+    <div class="pager"><button id="gsBack">← 你的判斷</button><button class="primary" id="gsNext">劃界結果與反思 →</button></div>`}
+  if(c.step===4){G=gsAward();view={regions:true,after:()=>gsDraw({disp:false,award:true})};
+    legend([[CA,'蓋亞那海域'],[CB,'蘇利南海域'],['#1b2a35','仲裁庭劃定的界線'],['#a85a2a','蘇利南主張線','dash'],['#2f5f8a','蓋亞那主張線','dash']]);
+    html+=`<div class="card"><p><b>劃界結果</b></p>
+    <p><b>領海</b>：從河口西岸的點 1 起，沿 N10°E 方向到 3 浬（點 2），這部分依歷史上的安排；之後到 12 浬的點 3。</p>
+    <p><b>專屬經濟海域與大陸礁層</b>：從點 3 起沿等距線（點 3 到點 19），再以 N23°57'10"E 的方位延伸。仲裁庭認為沒有使暫定等距線不公平的因素，不需要調整。</p>
+    <p>結果介於兩國的主張之間。</p></div>
+    <details open><summary>反思問題</summary>
+    <p>1. 劃界結果出來之前，誰也不知道爭議海域最後屬於哪一國。為什麼這正是第74條第3項、第83條第3項要求雙方克制、合作的理由？</p>
+    <p>2. 如果你是蘇利南的外交部長，2000 年 6 月 3 日之前還有哪些合法的選項？</p>
+    <p>3. 連到「協議與談判」：雙方可以設計什麼樣的「臨時安排」，讓石油探勘在劃界前繼續進行？</p></details>${src}
+    <div class="pager"><button id="gsBack">← 仲裁庭怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#gsSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#gsNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#gsBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  document.querySelectorAll('.seg[data-id] button').forEach(b=>b.onclick=()=>{c.ans[b.parentElement.dataset.id]=b.dataset.k;const y=window.scrollY,py=P.scrollTop;UNITS[unit].build();P.scrollTop=py;window.scrollTo(0,y);draw()});
+  const sb=$('#gsSubmit');if(sb)sb.onclick=()=>{c.done=true;c.step=3;UNITS[unit].build();draw()};
+}},
+
+{tab:'判例：索馬利亞／肯亞案',t:'判例：索馬利亞／肯亞案',build(){
+  const c=st.sk=st.sk||{step:1,side:null,acq:null,ev:[],az:100,why:'',done:false};
+  load(SK);G=GEQ=null;$('#mapNote').textContent='判例單元：國名為真實國家；海岸線為示意。起點、A、B 三點依判決座標繪製；肯亞—坦尚尼亞界線為示意。';
+  const cnt=g=>{let a=0,b=0;for(let k=0;k<g.length;k++){if(Number.isNaN(g[k]))continue;g[k]>0?b++:a++}return{a,b}};
+  const EV=[
+   ['p79','肯亞 1979 年、2005 年的總統宣告，主張以緯線為界','no','宣告主張了緯線，但肯亞的國內立法提到的是中間線；肯亞的主張前後並不一致。'],
+   ['nv','肯亞 2007、2008 年的外交照會，請索馬利亞確認這條界線','no','肯亞要求確認，本身就顯示界線尚未確定；也沒有證據顯示索馬利亞確認過。'],
+   ['l88','索馬利亞 1988 年的《海洋法》','no','條文提到依「所附海圖」所示向海延伸的線，但海圖沒有提出，法院認為意義不明。'],
+   ['war','索馬利亞 1991–2005 年內戰期間沒有抗議','no','法院在判斷索馬利亞能否回應時，考量了內戰的情況；沒有抗議不等於接受。'],
+   ['act','肯亞在緯線以北的海軍巡邏、漁業、海洋研究、石油特許','no','這些活動都不能證明索馬利亞接受了這條界線。'],
+   ['d09','2009 年兩國的備忘錄與向大陸礁層界限委員會的提交','no','這些文件都承認雙方存在海洋邊界爭端，反而顯示沒有協議。']];
+  const EQA=(()=>{let best=135,bd=1e9;const g=fill(k=>skOk(k)?pre.dA[k]-pre.dB[k]:NaN);for(let az=95;az<=170;az+=1){let m=0;for(let x=SK_A[0]+40;x<SK_B[0]+80;x+=20){const y=skYAt(x,az),k=Math.round(y/S)*NX+Math.round(x/S);if(k>=0&&k<g.length&&!Number.isNaN(g[k]))m+=Math.abs(g[k])}if(m<bd){bd=m;best=az}}return best})();
+  const COURT=skField(114),cs=cnt(COURT),p=s=>Math.round(100*s.a/(s.a+s.b));
+  const steps=['1 案情','2 你的主張','3 法院怎麼判','4 比較與反思'];
+  const stepBar=`<div class="seg" id="skSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}" ${i>=2&&!c.done?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：國際法院 2021 年 10 月 12 日判決、判決摘要及新聞稿 No. 2021/26；<a href="https://www.icj-cij.org/case/161" target="_blank" rel="noopener">國際法院案件頁面</a>。海岸線為示意，面積是本示意海圖的估算。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>索馬利亞訴肯亞：印度洋海洋劃界（國際法院，2021）</h2>`+stepBar;
+  if(c.step===1){view={after:()=>skDraw({eq:true})};legend([['#c9d7b4','肯亞'],['#ecd6a8','索馬利亞'],['#2f5f8a','肯亞主張（緯線）','dash'],['#a85a2a','索馬利亞主張（等距線）','dash'],['#555','距海岸 200 浬','dash']]);
+    html+=`<div class="card"><p><b>案情</b>：索馬利亞於 2014 年起訴。肯亞海岸夾在索馬利亞與坦尚尼亞之間，三國海岸整體向內凹。</p>
+    <p><b>肯亞</b>：索馬利亞長期默認，界線早已沿陸地邊界終點的緯線（南緯 1°39'43.2"）向東延伸。</p>
+    <p><b>索馬利亞</b>：沒有任何協議，所有海域都應採未經調整的等距線。</p>
+    <p class="mute">肯亞的先決性異議在 2017 年被駁回，肯亞也沒有出席 2021 年的實體言詞辯論。</p></div>
+    <div class="card"><p><b>和秘魯／智利案對照</b>：兩案都主張「沿緯線的界線早已存在」。秘魯案法院推定有默示協議；本案法院會怎麼判？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="skNext">下一步：提出你的主張 →</button></div>`}
+  if(c.step===2){G=skField(c.az);const s=cnt(G);view={regions:true,line:true,after:()=>skDraw({eq:true})};legend([[CA,'肯亞海域'],[CB,'索馬利亞海域'],['#1b2a35','你的界線']]);
+    html+=`<p>先判斷索馬利亞有沒有默認肯亞的緯線，再決定界線從 A 點出發的方位。</p>
+    <div class="seg" id="skSide">${[['KE','代表肯亞'],['SO','代表索馬利亞']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${c.side===k}">${t}</button>`).join('')}</div>
+    <h3>第一題：哪些證據支持「索馬利亞已經默認」？（可複選）</h3>
+    ${EV.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="ske" value="${k}" ${c.ev.includes(k)?'checked':''} style="width:20px;height:20px;flex:none;margin-top:3px">${t}</label>`).join('')}
+    <div class="seg" id="skAcq"><button data-v="y" aria-pressed="${c.acq==='y'}">默認成立，界線沿緯線</button><button data-v="n" aria-pressed="${c.acq==='n'}">默認不成立，由法院劃界</button></div>
+    <h3>第二題：界線從 A 點出發的方位：${c.az}°</h3>
+    <input type="range" id="skAz" min="90" max="${Math.max(150,EQA+10)}" step="1" value="${c.az}">
+    <div style="display:flex;justify-content:space-between" class="mute"><span>90°（緯線，肯亞主張）</span><span>約 ${EQA}°（接近等距線，索馬利亞主張）</span></div>
+    ${bars([['海域分配',s.a,s.b,`肯亞 ${p(s)}%`]])}
+    <p class="mute">海岸長度：索馬利亞約 733 公里、肯亞約 511 公里（判決的數字）。</p>
+    <label>你的主要理由<textarea id="skWhy">${esc(c.why)}</textarea></label>
+    <div class="pager"><button id="skBack">← 案情</button><button class="primary" id="skSubmit" ${c.side&&c.acq?'':'disabled'}>${c.side&&c.acq?'提交主張，看法院怎麼判 →':'請先選國家並判斷默認是否成立'}</button></div>`}
+  if(c.step===3){G=COURT;view={regions:true,line:true,after:()=>skDraw({eq:true,court:true})};legend([[CA,'肯亞海域'],[CB,'索馬利亞海域'],['#1b2a35','判決界線'],['#a85a2a','未調整的等距線（示意）','dash']]);
+    html+=`<div class="card"><p><b>第一題：默認不成立（全票）。</b><span class="${c.acq==='n'?'good':'warn'}">${c.acq==='n'?'你判斷對了。':'你的判斷和法院不同。'}</span></p>
+    <p>法院對默認或默示協議設有很高的證明門檻：主張必須一貫維持到需要對方回應，而對方必須清楚、一貫地接受。本案沒有令人信服的證據。</p>
+    ${EV.map(([k,t,v,r])=>`<p style="${c.ev.includes(k)?'border-left:4px solid var(--coral);padding-left:8px':''}"><b>${t}</b>：<span class="warn">不能證明默認</span>${c.ev.includes(k)?'<span class="mute">（你選了這一項）</span>':''}<br>${r}</p>`).join('')}</div>
+    <div class="card"><p><b>第二題：法院劃定的界線</b></p>
+    <p>1. 領海：沿中間線從起點到 12 浬的 A 點（全票）。</p>
+    <p>2. 專屬經濟海域與大陸礁層：從 A 點沿方位 114° 的大地線到 200 浬的 B 點（10 票對 4 票）；200 浬外的大陸礁層沿同一條線繼續延伸（9 票對 5 票）。</p>
+    <p><b>為什麼調整</b>：三國海岸整體向內凹，肯亞居中，未調整的等距線會截斷肯亞的海域，奔巴島又加重了這個效果。法院認為截斷效應雖然沒有其他案件明顯，仍嚴重到需要調整。</p>
+    <p><b>不採的情況</b>：安全情勢（不是永久的，界線也不靠近肯亞海岸）、漁業（無證據顯示會有災難性影響）、事實上的界線（不存在）。直接改用緯線則屬於「激進的調整」，會嚴重限縮索馬利亞的權利。</p>
+    <p><b>不成比例檢驗</b>：海岸約 1：1.43（索馬利亞較長），面積約 1：1.30（肯亞較多），沒有顯著不成比例。</p>
+    <p>索馬利亞主張肯亞違反國際義務的請求，也被駁回（全票）。</p></div>${src}
+    <div class="pager"><button id="skBack">← 你的主張</button><button class="primary" id="skNext">比較與反思 →</button></div>`}
+  if(c.step===4){const SG=skField(c.az),ss=cnt(SG);G=COURT;view={regions:true,line:true,after:()=>{skDraw({court:true});contour(SG,'#ff7a59',3,[10,6])}};
+    legend([[CA,'肯亞海域（判決）'],[CB,'索馬利亞海域（判決）'],['#1b2a35','判決界線'],['#ff7a59','你的界線']]);
+    const me=c.side==='KE'?'肯亞':'索馬利亞',diff=p(ss)-p(cs);
+    html+=`<p>你代表<b>${me}</b>，選了 ${c.az}°；法院是 114°。</p>
+    ${bars([['你的主張',ss.a,ss.b,`肯亞 ${p(ss)}%`],['判決',cs.a,cs.b,`肯亞 ${p(cs)}%`]])}
+    <p>${Math.abs(diff)<=3?'你的主張和判決相當接近。':diff>0?`你的主張比判決多給肯亞約 ${diff} 個百分點。`:`你的主張比判決多給索馬利亞約 ${-diff} 個百分點。`}</p>
+    <details open><summary>反思問題</summary>
+    <p>1. 秘魯案法院從 1954 年協定推定默示協議；本案法院卻要求「清楚、一貫的接受」。兩案的證據差在哪裡？</p>
+    <p>2. 法院考量了索馬利亞內戰期間無法回應。一國陷入內戰時，「沒有抗議」應該有什麼法律效果？</p>
+    <p>3. 本案和孟加拉／緬甸案都處理凹入海岸的截斷效應。兩案的調整方式有什麼相似之處？</p></details>
+    <div class="pager"><button id="skBack">← 法院怎麼判</button><button class="primary" id="next">下一個單元 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#skSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#skNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#skBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  if($('#next'))$('#next').onclick=()=>go(unit+1);
+  if(c.step===2){const keep=()=>{c.why=$('#skWhy').value};
+    document.querySelectorAll('#skSide button').forEach(b=>b.onclick=()=>{keep();c.side=b.dataset.k;UNITS[unit].build();draw()});
+    document.querySelectorAll('#skAcq button').forEach(b=>b.onclick=()=>{keep();c.acq=b.dataset.v;if(c.acq==='y')c.az=90;UNITS[unit].build();draw()});
+    document.querySelectorAll('.ske').forEach(x=>x.onchange=()=>{c.ev=[...document.querySelectorAll('.ske:checked')].map(i=>i.value)});
+    $('#skAz').onchange=e=>{keep();c.az=+e.target.value;UNITS[unit].build();draw()};
+    $('#skWhy').oninput=e=>c.why=e.target.value;
+    $('#skSubmit').onclick=()=>{keep();c.done=true;c.step=3;UNITS[unit].build();draw()}}
+}},
+
+quickCase({id:'mm',tab:'判例：模里西斯／馬爾地夫案',title:'模里西斯與馬爾地夫印度洋海洋劃界案（國際海洋法法庭特別分庭，2021、2023）',scen:MM,who:'特別分庭',
+  note:'判例單元：島嶼位置為示意；點 1、X、Y 依判決主文座標繪製，點 2–36 省略。',
+  legend:s=>[['#c9d7b4','馬爾地夫','dot'],['#ecd6a8','查戈斯群島','dot'],['#7fb3d5','布倫亨礁（低潮高地）','dot']].concat(s>=3?[['#1b2a35','判決界線']]:[]),
+  draw:mmDraw,
+  intro:`<div class="card"><p><b>背景</b>：查戈斯群島長期由英國管理。國際法院 2019 年的諮詢意見與聯合國大會第 73/295 號決議，都認為英國的持續管理不合法。</p>
+  <p><b>2021 年初步異議</b>：馬爾地夫主張，查戈斯的主權有爭議，英國是不可或缺的第三方，特別分庭不能劃界。</p>
+  <p><b>2023 年實體判決</b>：特別分庭要決定 200 浬內的界線、布倫亨礁能不能當基點，以及 200 浬外的大陸礁層。</p></div>
+  <div class="card task"><h3>想一想</h3><p>主權還有爭議時，可以先劃海域界線嗎？</p></div>`,
+  qs:[['po','特別分庭能不能審理？',[['y','可以，模里西斯可被視為劃界的沿海國'],['n','不行，主權爭議未解決']],'y','特別分庭參考查戈斯仲裁判斷、2019 年諮詢意見與大會第 73/295 號決議，認為模里西斯可被視為劃界目的上的沿海國，駁回馬爾地夫的初步異議（2021 年 1 月 28 日）。'],
+   ['bl','布倫亨礁是低潮高地，可以作為畫暫定等距線的基點嗎？',[['y','可以'],['n','不是適當的基點']],'n','特別分庭沒有採取「低潮高地一律不能當基點」的一般規則，但認為布倫亨礁不是畫暫定等距線的適當基點。'],
+   ['ecs','200 浬外的大陸礁層劃界了嗎？',[['y','劃了'],['n','沒有，無法確定模里西斯在北查戈斯地區的權利']],'n','特別分庭認為自己有管轄權，模里西斯的主張也可受理；但它無法確定模里西斯在北查戈斯群島地區 200 浬外大陸礁層的權利，所以不劃 200 浬外的界線。']],
+  ruling:`<div class="card"><p><b>2023 年判決</b>：主文全部全票通過。200 浬內的單一界線從點 1 經轉折點 2–36、點 X（點 37）到點 Y（點 38）。</p></div>`,
+  src:`<p class="mute">資料來源：國際海洋法法庭特別分庭 2021 年 1 月 28 日判決（ITLOS/Press 313）、2023 年 4 月 28 日判決（ITLOS/Press 334）；<a href="https://www.itlos.org/en/main/cases/list-of-cases/dispute-concerning-delimitation-of-the-maritime-boundary-between-mauritius-and-maldives-in-the-indian-ocean-mauritius/maldives/" target="_blank" rel="noopener">國際海洋法法庭案件頁面</a>。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 特別分庭依諮詢意見（本身沒有拘束力）處理主權問題。你覺得這樣合理嗎？</p><p>2. 布倫亨礁屬於模里西斯的海岸，卻不當作基點。這和孟加拉／緬甸案的聖馬丁島，有什麼相似之處？</p><p>3. 對照孟加拉／緬甸案：同樣是 200 浬外的大陸礁層，為什麼那一案劃了、這一案沒劃？</p></details>`}),
+{tab:'判例：東帝汶／澳洲調解',t:'判例：東帝汶／澳洲調解',build(){
+  const c=st.ta=st.ta||{step:1,proc:null,obj:null,pk:{bd:null,gs:null,tl:60,pipe:null},done:false};
+  load(TA);G=GEQ=null;$('#mapNote').textContent='示意海圖：位置與形狀都經過簡化，只用來說明情勢，不是實際的界線或氣田位置。';
+  const PROC=[['icj','向國際法院起訴','no','澳洲在 2002 年 3 月 22 日修改了接受國際法院管轄的聲明，排除海洋劃界爭端。'],['itlos','向國際海洋法法庭或附件七仲裁庭提起','no','澳洲同日依第298條聲明，不接受海洋劃界爭端的強制仲裁或裁判程序。'],['conc','依第298條第1項第(a)款第(i)目，啟動強制調解','yes','即使一國作出第298條聲明，對方仍可請求依附件V第2節進行強制調解。東帝汶在 2016 年 4 月 11 日啟動，這是《聯合國海洋法公約》第一件強制調解。'],['none','沒有任何程序可用，只能談判','no','第298條聲明排除的是有拘束力的裁判，並沒有排除強制調解。']];
+  const steps=['1 背景','2 選擇程序','3 調解過程','4 一攬子協議'];
+  const stepBar=`<div class="seg" id="taSteps">${steps.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${c.step===i+1}">${t}</button>`).join('')}</div>`;
+  const src='<p class="mute">資料來源：常設仲裁法院第 2016-10 號案調解委員會新聞稿（2016–2018）、2018 年 3 月 6 日新聞稿；澳洲外交貿易部 2018 年 3 月說明；<a href="https://pca-cpa.org/en/cases/132/" target="_blank" rel="noopener">常設仲裁法院案件頁面</a>。</p>';
+  let html=`<p class="kicker">判例單元</p><h2>帝汶海強制調解：東帝汶與澳洲（2016–2018）</h2>`+stepBar;
+  if(c.step===1){view={after:()=>taDraw({})};legend([['#555','中間線（示意）','dash'],['rgba(30,30,30,.12)','大日昇氣田（示意）']]);
+    html+=`<div class="card"><p><b>背景</b>：東帝汶在 2002 年獨立。帝汶海蘊藏油氣，其中大日昇（Greater Sunrise）氣田最受矚目。</p>
+    <p><b>澳洲的聲明</b>：2002 年 3 月 22 日，澳洲依第298條聲明，海洋劃界爭端不接受仲裁或裁判程序；同日也修改了接受國際法院管轄的聲明。</p>
+    <p><b>CMATS</b>：2006 年兩國簽訂《帝汶海若干海洋安排條約》（CMATS），第4條約定在相當長的期間內暫停處理海洋邊界與相關爭端。</p></div>
+    <div class="card task"><h3>想一想</h3><p>前面的判例都是由法院「判」出界線。如果一方根本不接受法院管轄，另一方還能做什麼？</p></div>${src}
+    <div class="pager"><span></span><button class="primary" id="taNext">下一步：選擇程序 →</button></div>`}
+  if(c.step===2){view={after:()=>taDraw({})};legend([['#555','中間線（示意）','dash']]);
+    html+=`<p>你是東帝汶的法律顧問。哪一條路走得通？</p>
+    ${PROC.map(([k,t,v,r])=>`<label style="display:flex;gap:8px;margin:6px 0"><input type="radio" name="taP" value="${k}" ${c.proc===k?'checked':''} style="width:20px;height:20px;flex:none">${t}</label>`).join('')}
+    ${c.proc?`<div class="card"><p class="${PROC.find(p=>p[0]===c.proc)[2]==='yes'?'good':'warn'}">${PROC.find(p=>p[0]===c.proc)[2]==='yes'?'走得通。':'走不通。'}${PROC.find(p=>p[0]===c.proc)[3]}</p>${c.proc!=='conc'?`<p>正確的路：${PROC[2][3]}</p>`:''}</div>
+    <div class="card task"><h3>澳洲提出異議</h3><p>澳洲主張：CMATS 第4條約定暫停處理邊界爭端，依第281條，雙方已另行約定，所以不能進行調解。你是調解委員會，怎麼決定？</p>
+    <div class="seg" id="taObj"><button data-v="y" aria-pressed="${c.obj==='y'}">異議成立，調解終止</button><button data-v="n" aria-pressed="${c.obj==='n'}">異議不成立，調解繼續</button></div>
+    ${c.obj?`<p class="${c.obj==='n'?'good':'warn'}">${c.obj==='n'?'和委員會一致。':'委員會的決定不同。'}2016 年 9 月 19 日，委員會作出管轄權決定：調解繼續進行。</p>`:''}</div>`:''}
+    <div class="pager"><button id="taBack">← 背景</button><button class="primary" id="taNext" ${c.obj?'':'disabled'}>調解過程 →</button></div>`}
+  if(c.step===3){view={after:()=>taDraw({})};legend([['#555','中間線（示意）','dash']]);
+    const TL=[['2016 年 4 月 11 日','東帝汶發出通知，啟動強制調解。'],['2016 年 9 月 19 日','管轄權決定：調解繼續。'],['2016 年 10 月','委員會在新加坡與雙方會面，並提出建立互信措施的建議。'],['2017 年 1 月 9 日','兩國外長與委員會發表三方聯合聲明，處理終止 CMATS。'],['2017 年 8 月 30 日','雙方就海洋邊界、大日昇的法律地位與特別制度、開發途徑、收益分配，達成一攬子協議。'],['2017 年 10 月 13 日','雙方議定條約全文草案。'],['2018 年 3 月 6 日','兩國在紐約簽署《海洋邊界條約》。'],['2018 年 5 月 9 日','委員會發布報告與建議，記錄雙方的協議與談判經過。']];
+    html+=`<p>調解委員會不作有拘束力的判決，而是協助雙方談判。看看這兩年發生了什麼：</p>
+    <div class="card">${TL.map(([d,t])=>`<p><b>${d}</b>　${t}</p>`).join('')}</div>
+    <div class="card"><p><b>委員會成員</b>：Peter Taksøe-Jensen 大使（主席）、Rosalie Balkin 博士、Abdul G. Koroma 法官、Donald McRae 教授、Rüdiger Wolfrum 法官。</p>
+    <p><b>和裁判有什麼不同？</b>依附件V，調解委員會的報告記錄雙方達成的協議；沒有達成協議時，則提出結論與建議，但不拘束當事國。本案能成功，關鍵在於雙方願意在調解中談出一個整體方案。</p></div>
+    <div class="pager"><button id="taBack">← 選擇程序</button><button class="primary" id="taNext">設計一攬子協議 →</button></div>`}
+  if(c.step===4){const pk=c.pk;view={after:()=>taDraw({gs:pk.gs})};legend([['#555','中間線（示意）','dash'],['rgba(255,122,89,.35)','大日昇特別制度（示意）']]);
+    const filled=pk.bd&&pk.gs&&pk.pipe;
+    html+=`<p>你是調解委員會。請設計一個雙方都可能接受的一攬子方案，再和 2018 年的條約比較。</p>
+    <div class="card"><h3>1. 海洋邊界</h3><div class="seg" id="taBd"><button data-v="perm" aria-pressed="${pk.bd==='perm'}">劃定永久海洋邊界</button><button data-v="temp" aria-pressed="${pk.bd==='temp'}">維持臨時安排，暫不劃界</button></div>
+    <h3>2. 大日昇氣田</h3><div class="seg" id="taGs"><button data-v="sr" aria-pressed="${pk.gs==='sr'}">設特別制度，兩國共同管理</button><button data-v="line" aria-pressed="${pk.gs==='line'}">依界線各自歸屬</button></div>
+    <h3>3. 收益分配：東帝汶 ${pk.tl}%、澳洲 ${100-pk.tl}%</h3><input type="range" id="taTl" min="50" max="90" step="5" value="${pk.tl}">
+    <h3>4. 管線接到哪裡？</h3><div class="seg" id="taPipe"><button data-v="fixed" aria-pressed="${pk.pipe==='fixed'}">在協議中確定</button><button data-v="cond" aria-pressed="${pk.pipe==='cond'}">暫不確定，分配比例依管線去向而定</button></div></div>
+    ${filled?`<div class="card"><p><b>2018 年條約怎麼做？</b></p>
+    <p>1. 劃定兩國在帝汶海的海洋邊界。<span class="${pk.bd==='perm'?'good':'warn'}">${pk.bd==='perm'?'和你的方案一致。':'和你的方案不同。'}</span></p>
+    <p>2. 確定大日昇的法律地位，並為它設立特別制度。<span class="${pk.gs==='sr'?'good':'warn'}">${pk.gs==='sr'?'和你的方案一致。':'和你的方案不同。'}</span></p>
+    <p>3–4. 上游收益依管線去向分配：管線接到東帝汶的液化天然氣廠，東帝汶 70%、澳洲 30%；管線接到澳洲，東帝汶 80%、澳洲 20%。<span class="${pk.pipe==='cond'?'good':'warn'}">${pk.pipe==='cond'?'你也把管線去向和分配連在一起。':'條約把管線去向和分配比例連在一起，用分配比例處理雙方對開發方式的歧見。'}</span></p></div>
+    <details open><summary>反思問題</summary>
+    <p>1. 調解的結果沒有拘束力，為什麼本案還是達成了條約？委員會做了哪些裁判做不到的事？</p>
+    <p>2. 把管線去向和分配比例綁在一起，解決了什麼問題？又留下了什麼問題？</p>
+    <p>3. 回想蓋亞那／蘇利南案：如果兩國當年也有一個調解或臨時安排的機制，2000 年的衝突能避免嗎？</p></details>`:'<p class="mute">四項都選完後，會顯示 2018 年條約的做法。</p>'}${src}
+    <div class="pager"><button id="taBack">← 調解過程</button><button class="primary" id="taGame">到回合制談判試試看 →</button></div>`}
+  P.innerHTML=html;
+  document.querySelectorAll('#taSteps button').forEach(b=>b.onclick=()=>{c.step=+b.dataset.s;UNITS[unit].build();draw()});
+  const nx=$('#taNext');if(nx)nx.onclick=()=>{c.step++;UNITS[unit].build();draw()};
+  const bk=$('#taBack');if(bk)bk.onclick=()=>{c.step--;UNITS[unit].build();draw()};
+  document.querySelectorAll('input[name=taP]').forEach(r=>r.onchange=()=>{c.proc=r.value;UNITS[unit].build();draw()});
+  document.querySelectorAll('#taObj button').forEach(b=>b.onclick=()=>{c.obj=b.dataset.v;UNITS[unit].build();draw()});
+  const pkb=(id,key)=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{c.pk[key]=b.dataset.v;UNITS[unit].build();draw()});
+  pkb('#taBd','bd');pkb('#taGs','gs');pkb('#taPipe','pipe');
+  if($('#taTl'))$('#taTl').onchange=e=>{c.pk.tl=+e.target.value;UNITS[unit].build();draw()};
+  if($('#taGame'))$('#taGame').onclick=()=>go(UNITS.length);
+}},
+
+quickCase({id:'jk',tab:'實踐：日韓共同開發區',title:'日韓大陸礁層共同開發協定（1974，國家實踐）',scen:JK,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：共同開發區、沖繩海槽、中間線的位置都是簡化畫法，不是協定的座標。',
+  legend:s=>[['rgba(255,122,89,.3)','共同開發區（示意）'],['#1f3d57','沖繩海槽（示意）','line'],['#555','中間線（示意）','dash']],
+  draw:s=>jkDraw(s,st.jk.mode||'jdz'),
+  intro:`<div class="card"><p><b>背景</b>：1970 年前後，韓國依「自然延伸」主張大陸礁層延伸到沖繩海槽；日本主張中間線。兩國沒有劃界，而是在 1974 年 1 月 30 日簽訂協定，把重疊區設為<b>共同開發區</b>。協定在 1978 年 6 月 22 日生效。</p>
+  <div class="seg" id="jkMode"><button data-v="jdz">協定：共同開發</button><button data-v="np">依自然延伸（韓國主張）</button><button data-v="med">依中間線（日本主張）</button></div>
+  <p class="mute">切換看看：依中間線，共同開發區的大部分會落在日本一側（橘色）。</p></div>
+  <div class="card task"><h3>想一想</h3><p>北海案（1969）支持自然延伸，利比亞／馬爾他案（1985）改採距離標準。國際法的變化，會怎麼影響這份 1974 年的協定？</p></div>`,
+  qs:[['why','兩國為什麼選擇共同開發，而不是劃界？',[['a','兩國主張的理論不同，劃界談不攏，先擱置主權、共同開發資源'],['b','國際法禁止兩國劃界']],'a','兩國主張的基礎不同（自然延伸與中間線），因此以共同開發代替劃定永久界線。'],
+   ['term','協定可以在什麼時候終止？',[['a','任何時候都不能終止'],['b','最初 50 年期滿時或之後，任一方可提前三年書面通知終止']],'b','協定第31條：任一方可在最初 50 年期滿時或之後，以三年前的書面通知終止。因此自 2025 年 6 月 22 日起，任一方都可以發出通知，協定最早在 2028 年 6 月終止。'],
+   ['law','如果改依《聯合國海洋法公約》時代的距離標準，共同開發區大多會落在哪一側？',[['kr','韓國'],['jp','日本']],'jp','依中間線，共同開發區的大部分會落在日本一側。這也是協定期滿後雙方立場可能改變的原因。']],
+  ruling:`<div class="card"><p><b>現況</b>：兩國在 2024 年 9 月重啟共同委員會會議，是 1985 年以來第一次。本教材製作時，沒有查到任一方已發出終止通知的官方資訊；上課前請再確認最新發展。</p></div>`,
+  src:`<p class="mute">資料來源：《日本國與大韓民國關於共同開發兩國鄰接大陸礁層南部的協定》（1974 年，聯合國條約集第 1225 卷）；新加坡國立大學國際法中心條約資料庫；韓國時報 2024–2025 年報導。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 共同開發協定讓兩國「擱置爭議」近 50 年，卻幾乎沒有開發成果。它算成功還是失敗？</p><p>2. 協定期滿後，如果沒有新協定，第74條第3項、第83條第3項的「臨時安排」義務會怎麼適用？（回想蓋亞那／蘇利南案）</p><p>3. 共同開發區附近還涉及第三國的主張。對照東帝汶／澳洲調解，三方或多方的安排會更難還是更容易？</p></details>
+  <div class="pager"><span></span><button class="primary" id="jkGame">到協議與談判 →</button></div>`,
+  after:c=>{document.querySelectorAll('#jkMode button').forEach(b=>{b.setAttribute('aria-pressed',String((c.mode||'jdz')===b.dataset.v));b.onclick=()=>{c.mode=b.dataset.v;UNITS[unit].build();draw()}});if($('#jkGame'))$('#jkGame').onclick=()=>go(UNITS.findIndex(u=>u.tab.startsWith('6 ')))}}),
+quickCase({id:'fr',tab:'實踐：弗瑞格氣田',title:'英國—挪威弗瑞格氣田單一化協定（1976）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：海岸、界線與氣田位置都經過簡化。',legend:s=>[['#1b2a35','大陸礁層界線（示意）','line'],['rgba(224,122,63,.35)','弗瑞格氣田（示意）']],draw:drawFrigg,
+  intro:`<div class="card"><p><b>背景</b>：英國與挪威在 1965 年已經以中間線劃定北海的大陸礁層界線。後來發現的弗瑞格氣田，正好跨越這條界線：英國側由 Total 為首的集團持有，挪威側由 Elf 為首的集團持有。</p>
+  <p><b>問題</b>：氣田是連通的，一邊先開採，就會抽走另一邊的天然氣。界線已經劃好，問題還是沒有解決。</p></div>
+  <div class="card task"><h3>想一想</h3><p>劃界只決定「海床歸誰」。跨在界線上的油氣田，還需要什麼樣的安排？</p></div>`,
+  qs:[TOOLQ('unit','兩國在 1976 年 5 月 10 日於倫敦簽署協定，第1條規定氣田及其產出的碳氫化合物，應作為「單一單元」開發。'),
+   ['split','氣田怎麼分？',[['half','兩國各半'],['exp','由獨立專家評估儲量在界線兩側的比例']],'exp','雙方委請獨立專家評估。專家認定 60.82% 的儲量在挪威側、39.18% 在英國側，兩國政府在 1977 年 12 月 12 日接受這個分配。'],
+   ['why','為什麼要「單一化」，而不是各自開採自己那一側？',[['a','因為氣藏連通，各自開採會互相搶奪資源，也會重複投資設施'],['b','因為國際法禁止在界線附近開採']],'a','一邊先開採會抽走整個氣田的資源。單一化讓雙方共用設施、按比例分配，也避免競相開採。']],
+  ruling:`<div class="card"><p><b>意義</b>：這是兩國首次約定把跨界海上油氣田當作單一單元開發，後來成為北海跨界油氣田的範本。</p></div>`,
+  src:`<p class="mute">資料來源：《英國與挪威關於開發弗瑞格氣田及輸送天然氣至英國的協定》（1976 年 5 月 10 日，聯合國條約集第 1098 卷第 16878 號）；挪威石油博物館弗瑞格產業遺產網站。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 劃了界線還要單一化協定。這說明「劃界」和「資源管理」是兩件不同的事嗎？</p><p>2. 如果兩國還沒劃界，跨界油氣田又該怎麼處理？（對照日韓、馬泰的共同開發區）</p></details>`}),
+quickCase({id:'mt',tab:'實踐：馬泰共同開發區',title:'馬來西亞—泰國共同開發區（1979、1990）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：海岸與共同開發區的位置、形狀都經過簡化。',legend:s=>[['rgba(255,122,89,.35)','共同開發區（示意）']],draw:drawMT,
+  intro:`<div class="card"><p><b>背景</b>：馬來西亞與泰國在泰國灣南部的大陸礁層主張重疊，重疊區約 7,250 平方公里，蘊藏天然氣。</p>
+  <p><b>安排</b>：1979 年 2 月 21 日在清邁簽署備忘錄，設立共同開發區；1990 年 5 月 30 日在吉隆坡簽署協定，成立「馬泰聯合管理局」（MTJA）。</p></div>
+  <div class="card task"><h3>想一想</h3><p>同樣是共同開發，日韓共同開發區近 50 年幾乎沒有開發成果。馬泰的安排有什麼不同？</p></div>`,
+  qs:[TOOLQ('jd','兩國沒有劃界，而是把重疊區設為共同開發區，由聯合管理局代表兩國政府管理油氣的探勘與開發。'),
+   ['share','成本與收益怎麼分？',[['a','依海岸長度比例'],['b','兩國各半']],'b','依產品分成合約，探勘與生產的成本和收益由兩國各半分擔，期間 50 年。'],
+   ['inst','和日韓共同開發區相比，馬泰模式最大的特色是什麼？',[['a','設立一個常設的聯合管理機構，統一發包與管理'],['b','由兩國各自發包，各管各的']],'a','馬泰聯合管理局是依兩國法律設立的法人，代表兩國統一管理共同開發區。日韓協定則是由兩國各自授權的業者共同作業，兩國的聯合委員會主要負責協調。']],
+  ruling:`<div class="card"><p><b>成果</b>：共同開發區已實際生產天然氣，主要供應泰國使用。安排的期限到 2029 年。</p></div>`,
+  src:`<p class="mute">資料來源：1979 年《馬來西亞與泰國備忘錄》、1990 年《馬泰聯合管理局組成協定》（新加坡國立大學國際法中心條約資料庫）；馬泰聯合管理局官方網站；馬來西亞國家新聞社報導。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 馬泰成功、日韓停滯。你認為關鍵在制度設計，還是在兩國的政治意願？</p><p>2. 共同開發區的一部分還與越南的主張重疊。第三國的存在，會怎麼影響共同開發？</p></details>`}),
+quickCase({id:'pt',tab:'實踐：澳印柏斯條約',title:'澳洲—印尼柏斯條約：海床與水體分開劃界（1997）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：兩條界線的位置只表示相對關係，不是條約的座標。',legend:s=>[['#a85a2a','海床界線（示意）','line'],['#2f5f8a','專屬經濟海域界線（示意）','dash']].concat(s>=3?[['rgba(140,80,190,.3)','重疊區']]:[]),draw:drawPerth,
+  intro:`<div class="card"><p><b>背景</b>：澳洲與印尼在 1971、1972 年已經劃定部分海床界線，當時大陸礁層依自然延伸，界線比較靠近印尼。後來兩國都主張 200 浬專屬經濟海域，水體的界線又該怎麼劃？</p>
+  <p><b>安排</b>：1997 年 3 月 14 日在柏斯簽署條約，劃定專屬經濟海域界線，並延伸部分海床界線。</p></div>
+  <div class="card task"><h3>想一想</h3><p>如果海床界線和水體界線不在同一個位置，兩條線之間的海域會發生什麼事？</p></div>`,
+  qs:[TOOLQ('split','條約另劃一條專屬經濟海域界線，和既有的海床界線不同；兩條線之間形成海床與水體分屬兩國的區域。'),
+   ['over','兩條界線之間的區域，權利怎麼分？',[['a','海床屬澳洲，上覆水體屬印尼的專屬經濟海域'],['b','兩國共同管理一切資源']],'a','在這個重疊區，印尼的專屬經濟海域疊在澳洲的大陸礁層之上：海床資源歸澳洲，水體（例如漁業）歸印尼。'],
+   ['force','這份條約生效了嗎？',[['y','已生效'],['n','至今未生效']],'n','澳洲條約資料庫列為「尚未生效」。東帝汶獨立後，條約需要技術性修正，印尼也一直沒有批准；不過條約的規定在實務上大致被遵守。']],
+  ruling:`<div class="card"><p><b>補充</b>：在條約之前，兩國自 1981 年起就以非條約性的「暫定漁業監視及執法線」處理水體的漁業執法。</p></div>`,
+  src:`<p class="mute">資料來源：《澳洲與印尼建立專屬經濟海域界線及若干海床界線條約》（1997 年 3 月 14 日，聯合國海洋事務與海洋法司劃界資料庫）；澳洲外交貿易部條約資料庫；澳洲國會條約聯合委員會第 12 號報告（1997）。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 對照孟加拉／緬甸案的「灰色區域」：一個是法庭判出來的，一個是兩國談出來的。哪一種比較容易運作？</p><p>2. 在重疊區，印尼的漁船和澳洲的油氣設施可能發生什麼衝突？條約需要補充哪些規定？</p></details>`}),
+quickCase({id:'cj',tab:'實踐：中日東海原則共識',title:'中日東海問題原則共識（2008）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：中間線、油氣田與共同開發區的位置都經過簡化。',legend:s=>[['#555','日本主張的中間線（示意）','dash'],['rgba(255,122,89,.3)','共同開發區（示意）'],['#ff7a59','春曉／白樺油氣田','dot']],draw:drawCJ,
+  intro:`<div class="card"><p><b>背景</b>：中國依自然延伸主張大陸礁層延伸到沖繩海槽；日本主張中間線。2004 年起，中國在中間線西側開發春曉（日方稱白樺）油氣田，日本擔心資源從中間線東側被抽走。</p>
+  <p><b>原則共識</b>：2008 年 6 月 18 日，兩國宣布在劃界實現之前的過渡期間，在不損害各自法律立場的前提下進行合作。</p></div>
+  <div class="card task"><h3>想一想</h3><p>對照日韓共同開發區：這次的共同開發區為什麼只是一小塊？</p></div>`,
+  qs:[TOOLQ('jd','雙方同意劃設一塊共同開發區，作為「第一步」，並繼續協商其他海域的共同開發。'),
+   ['cx','春曉／白樺油氣田怎麼處理？',[['a','納入共同開發區'],['b','日本企業依中國的對外合作法律參與開發']],'b','中方歡迎日本法人依中國有關對外合作開採海洋石油資源的法律參與春曉開發。中方強調，這和「共同開發」性質不同。'],
+   ['next','原則共識之後，有沒有完成正式協定？',[['y','有，已簽訂條約並開始開發'],['n','雙方原定盡快締結協定，但協定沒有完成']],'n','雙方原本要盡快締結必要的雙邊協定，但相關協定沒有完成，共同開發區也沒有實際開發。']],
+  ruling:`<div class="card"><p><b>重點</b>：原則共識是政治文件。中方把它定位為臨時措施，強調不影響主權權利；日方則有官員以中間線解讀共同開發區的位置。同一份文件，兩國的理解並不相同。</p></div>`,
+  src:`<p class="mute">資料來源：日本外務省〈日中間の東シナ海における共同開発についての了解〉（2008 年 6 月 18 日）；新華社、中國日報 2008 年 6 月報導；Oil &amp; Gas Journal 2008 年 6 月 20 日報導。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 原則共識和日韓、馬泰的協定相比，法律性質有什麼不同？</p><p>2. 「擱置爭議、共同開發」的口號，為什麼在中日之間難以落實？</p><p>3. 中國在中間線西側單方開發，對照蓋亞那／蘇利南案，這算是「危害或阻礙最後協議」嗎？</p></details>`}),
+quickCase({id:'bs2',tab:'實踐：挪俄巴倫支海條約',title:'挪威—俄羅斯巴倫支海劃界條約（2010）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'示意海圖：海岸、主張線與條約界線都經過簡化，不是條約的座標。',legend:s=>[['#2f5f8a','挪威主張（中間線）','dash'],['#a85a2a','俄羅斯主張（扇形線）','dash'],['rgba(140,80,190,.3)','爭議區']].concat(s>=3?[['#1b2a35','條約界線（示意）']]:[]),draw:drawBar,
+  intro:`<div class="card"><p><b>背景</b>：挪威主張以中間線劃界，俄羅斯（前蘇聯）主張以扇形線劃界。兩線之間的爭議區約 175,000 平方公里，兩國從 1970 年開始談判。</p>
+  <p><b>臨時安排</b>：1978 年兩國簽訂「灰色區域協定」，處理爭議區內的漁業管理；最初只有一年效期，之後逐年延長。爭議區內的油氣探勘則長期暫停。</p></div>
+  <div class="card task"><h3>想一想</h3><p>前面的判例都由法院劃界。兩國自己談判，最後會畫出什麼樣的線？</p></div>`,
+  qs:[TOOLQ('del','2010 年 9 月 15 日兩國外長在莫曼斯克簽署條約，劃定巴倫支海與北冰洋的海洋界線，2011 年 7 月 7 日生效。'),
+   ['how','條約怎麼處理爭議區？',[['a','全部歸挪威'],['b','大致平分爭議區'],['c','全部歸俄羅斯']],'b','條約以八個點定義界線，把爭議區分成大致相等的兩部分。'],
+   ['after','條約生效後，灰色區域協定與油氣探勘暫停怎麼辦？',[['a','繼續有效'],['b','灰色區域協定終止，油氣探勘的暫停解除']],'b','條約生效後，灰色區域協定終止，爭議區內的油氣探勘暫停也解除；條約另外規定兩國在漁業與跨界油氣田上的合作。']],
+  ruling:`<div class="card"><p><b>意義</b>：歷經約 40 年談判，挪威藉此確定了 200 浬內最後一段海洋界線。條約名稱同時包括「劃界」與「合作」，顯示界線之外的合作同樣重要。</p></div>`,
+  src:`<p class="mute">資料來源：挪威政府網站（條約文本、常見問答、2010 年 9 月 15 日與 2011 年 6 月 7 日新聞稿）；聯合國海洋事務與海洋法司劃界資料庫；ASIL Insights 第 14 卷第 34 期（2010）。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 談判平分爭議區，和法院用三階段法劃界，哪一種結果比較容易被兩國接受？</p><p>2. 1978 年的灰色區域協定撐了 30 多年。它是第74條第3項「臨時安排」的好例子嗎？</p></details>`}),
+quickCase({id:'tj',tab:'實踐：台日漁業協議',title:'台日漁業協議（2013）',scen:NOSC,kicker:'國家實踐單元',who:'實踐',
+  note:'協議適用海域依協議第2條第1項的各點座標繪製（第 3 步標出 a–k 點）；海岸與島嶼為示意。',legend:s=>[['rgba(255,122,89,.28)','協議適用海域'],['#555','北緯 27 度','dash']],draw:drawTJ,
+  intro:`<div class="card"><p><b>背景</b>：日本在 1996 年實施 200 浬專屬經濟海域後，台日主張重疊。日方主張以地理中間線劃分，我方主張衡平原則；加上主權爭議，雙方談判 17 年未能達成協議。</p>
+  <p><b>簽署</b>：2013 年 4 月 10 日，由我方亞東關係協會與日方交流協會在台北賓館簽署。協議適用海域由 12 個點（首尾為同一點）以直線連結圍成，北界是北緯 27 度，西界是東經 122 度 30 分，範圍約 7 萬 4 千平方公里。台日沒有正式邦交，所以由雙方的民間窗口機構簽署。</p></div>
+  <div class="card task"><h3>想一想</h3><p>主權有爭議、劃界立場也不同，雙方還能就什麼達成協議？</p></div>`,
+  qs:[TOOLQ('fish','協議只處理重疊專屬經濟海域內的漁業作業，不涉及主權主張，也不劃界。'),
+   ['area','協議適用海域在哪裡？',[['a','台日之間所有重疊海域'],['b','北緯 27 度以南、先島群島以北的部分海域']],'b','協議適用海域設在北緯 27 度以南到先島群島北方之間；北緯 27 度以北，以及先島群島南方的重疊海域，仍留待日後處理。'],
+   ['mech','協議之後，雙方怎麼處理新的問題？',[['a','每次發生事件再臨時協商'],['b','成立台日漁業委員會，作為常設協商平台']],'b','雙方依協議成立台日漁業委員會，2013 年 5 月 7 日在台北召開第一次會議，之後持續協商作業規則。']],
+  ruling:`<div class="card"><p><b>評價</b>：我國政府認為，協議在不影響主權立場的前提下，使重疊海域的漁業問題獲得安排；也有學者指出，部分重疊海域與 12 浬內的作業問題仍未解決。</p></div>`,
+  src:`<p class="mute">資料來源：《亞東關係協會與公益財團法人交流協會漁業協議》第2條；農業部漁業署公告；外交部說明資料；行政院新聞稿（2013 年 5 月 9 日）；農業部漁業署〈簽署臺日漁業協議之進展〉；海巡署研討資料；國防部《戰略與評估》第 4 卷第 2 期。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 協議「擱置主權、只談漁業」。對照第74條第3項，這算是「實際性的臨時安排」嗎？</p><p>2. 台日沒有正式邦交，協議由民間機構簽署。這會影響協議的法律性質與執行嗎？</p><p>3. 比較台日漁業協議與挪俄的灰色區域協定：兩者都是漁業臨時安排，結局卻不同。為什麼？</p></details>`}),
+
+{tab:'6 協議與共同開發',t:'協議與共同開發',build(){load(ISLS);GEQ=fill(k=>gEff(k,'half'));G=GEQ;st.jdz6=!!st.jdz6;view={regions:true,line:true,res:true,jdz:st.jdz6};
+  legend([[CA,'甲國海域'],[CB,'乙國海域'],['#1b2a35','裁判方法得出的界線（示意）'],['rgba(30,30,30,.12)','資源']]);const s=stats(G,st.jdz6);
+  P.innerHTML=head(6,'不只是法律：協議與共同開發')+`<p>三階段法是國際裁判的方法。但第74條、第83條的第一句是「以協議劃定」：只要兩國同意，任何一條線都有效。國家談判時，考量的常是資源、國內政治與雙邊關係。</p>
+  <p>協議達成前，第74條、第83條第3項要求各國盡力作出實際性的臨時安排，而且不妨害最後的界限劃定。共同開發區就是一種常見的安排。</p>
+  ${bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`],['油氣田',s.oa,s.ob,`${pct(s.oa,s.ob)}% : ${100-pct(s.oa,s.ob)}%`],['漁場',s.fa,s.fb,`${pct(s.fa,s.fb)}% : ${100-pct(s.fa,s.fb)}%`]])}
+  <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="jdz6" ${st.jdz6?'checked':''} style="width:20px;height:20px">把油氣田設為共同開發區（收益各半）</label>
+  <div class="card task"><h3>準備進入談判</h3><p>注意油氣田和漁場的位置。如果你代表甲國，你最在意哪一項？如果你代表乙國呢？</p></div>`+pager('開始回合制談判');
+  $('#jdz6').onchange=e=>{st.jdz6=e.target.checked;UNITS[unit].build();draw()}}},
+{tab:'7 海上危機模擬',t:'海上危機模擬',build(){
+  load(ISLS);GEQ=fill(k=>gEff(k,'full'));G=null;$('#mapNote').textContent='示意海圖，國名與地形皆為虛構。紫色是兩國主張重疊的爭議海域。';
+  const c=st.cr=st.cr||{i:0,pick:[],t:20,l:0};
+  const EV=[
+   {t:'事件 1：乙國的探勘船在爭議海域進行震測',d:'乙國授權的公司派出探勘船，在兩國主張重疊的海域進行地震探勘。',mark:[560,250],ops:[
+     ['protest','透過外交照會抗議，表明不承認對方的主張，保留我方權利',5,0,'抗議可以維持自己的法律立場。索馬利亞／肯亞案顯示，默認的門檻很高，但持續、明確的抗議最能避免被認定默認。'],
+     ['escort','派海巡船在附近監視、伴航，但不干預作業',15,5,'展現存在、蒐集資訊，但會提高緊張。'],
+     ['order','命令探勘船 12 小時內離開，否則後果自負',40,40,'蓋亞那／蘇利南案：類似的驅離命令被認定為武力威脅。而且仲裁庭認為，震測不造成永久性物理改變，本來就可以單方進行。'],
+     ['ignore','不回應',0,20,'完全不回應，對方可能主張你已默認。雖然默認的門檻很高（索馬利亞／肯亞案），沉默仍有風險。']]},
+   {t:'事件 2：乙國宣布將在爭議海域鑽探油井',d:'乙國政府核准石油公司在爭議海域鑽探探勘井，鑽井平台預計一個月後抵達。',mark:[600,300],ops:[
+     ['talk','正式通知乙國，要求暫停鑽井，並提議立即會談',5,-5,'蓋亞那／蘇利南案中，仲裁庭認為受影響的一方應積極把對方帶到談判桌，可以把停止鑽井當作談判條件。'],
+     ['pm','依第290條聲請臨時措施，要求法庭命令暫停鑽井',10,-10,'迦納／象牙海岸案中，特別分庭在 2015 年發布臨時措施命令。這是合法、可預測的途徑，但需要有可用的強制程序。'],
+     ['tit','宣布我方也在同一海域授權鑽井',25,30,'以單方開發回應單方開發，可能讓雙方都違反第74條第3項、第83條第3項「不危害或阻礙最後協議」的義務（蓋亞那／蘇利南案中兩國都被認定違反）。'],
+     ['navy','派軍艦到鑽井位置，阻止平台作業',45,45,'以軍事手段阻止作業，最可能被認定為武力威脅或使用武力，也讓危機急速升高。']]},
+   {t:'事件 3：我方漁船在爭議海域被乙國公務船扣押',d:'一艘我方漁船在爭議海域作業時，被乙國公務船登檢並帶回乙國港口。漁民團體要求政府強硬回應。',mark:[480,380],ops:[
+     ['neg','外交交涉要求釋放，同時提議建立漁業臨時安排',5,0,'台日漁業協議、挪俄灰色區域協定都是在類似壓力下，以漁業臨時安排降低衝突。'],
+     ['rel','要求依公約程序迅速釋放漁船與船員',5,-5,'第292條提供漁船迅速釋放的程序，可以把個案法律化、降溫。不過它以第73條的漁業執法為前提，在主權權利仍有爭議的海域能否適用，可能會有爭論。'],
+     ['stand','派海巡船前往對峙，要求對方放人',25,10,'回應國內壓力，但對峙可能擦槍走火。'],
+     ['ret','扣押一艘乙國漁船作為報復',30,20,'以牙還牙的扣押容易讓事件螺旋升高，也可能被對方帶到國際程序。']]},
+   {t:'事件 4：雙方同意坐下來談，你主張什麼方案？',d:'經過幾次事件，兩國同意舉行高層會談。你要提出什麼方向？',mark:null,ops:[
+     ['jd','劃界前先設共同開發區，收益各半',-20,-5,'馬泰共同開發區的模式：擱置界線、由聯合機構管理，已實際生產天然氣。'],
+     ['fish','先簽漁業臨時安排，再談劃界',-15,-5,'台日漁業協議、挪俄灰色區域協定的模式：先處理最容易引發事件的漁業。'],
+     ['court','同意交付國際裁判或調解',-10,-5,'把爭端交給第三方，例如東帝汶／澳洲的強制調解、各判例單元的裁判。結果不一定如己所願，但可以終結爭議。'],
+     ['hold','維持現狀，等待更有利的時機',5,5,'不作安排，第74條第3項「盡一切努力作出臨時安排」的義務仍在，事件也可能再發生。']]}];
+  const clamp=v=>Math.max(0,Math.min(100,v));
+  const done=c.i>=EV.length;
+  const GF=fill(k=>gEff(k,'full')),GN=fill(k=>gEff(k,'none'));const disp=k=>!Number.isNaN(GF[k])&&!Number.isNaN(GN[k])&&(GF[k]>0)!==(GN[k]>0);
+  const mk=band=>{let sx=0,sy=0,n=0;for(let k=0;k<GF.length;k++){const y=Math.floor(k/NX)*S;if(disp(k)&&y>=band[0]&&y<band[1]){sx+=(k%NX)*S;sy+=y;n++}}return n?[sx/n,sy/n]:null};
+  EV.forEach((e,k)=>{if(e.mark)e.mark=mk([[0,200],[200,400],[400,600]][k]||[0,600])});
+  view={res:true,before:()=>cells(k=>pre.land[k]?null:disp(k)?'rgba(140,80,190,.45)':GF[k]>0?CB:CA),after:()=>{if(!done&&EV[c.i].mark){const[x,y]=EV[c.i].mark;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fillStyle='#ff7a59';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();text('!',x,y,14,'#fff')}}};
+  legend([[CA,'甲國主張可確定的海域'],[CB,'乙國主張可確定的海域'],['rgba(140,80,190,.45)','爭議海域（取決於小島效力）'],['rgba(30,30,30,.12)','資源'],['#ff7a59','事件地點','dot']]);
+  const gauge=(n,v,col)=>`<div class="stat"><span>${n}</span><div class="bar"><span style="width:${v}%;background:${col}"></span><span style="width:${100-v}%;background:transparent"></span></div><span class="num">${v} / 100</span></div>`;
+  let html=`<p class="kicker">${akick('7 海上危機模擬')}：海上危機模擬</p><h2>爭議海域裡出事了，你怎麼處理？</h2>
+  <p>你是甲國的國家安全會議。四個事件依序發生，每個事件選一個回應。兩個指標會隨你的選擇變化：</p>
+  ${gauge('緊張程度',c.t,'#d9534f')}${gauge('法律風險',c.l,'#e0a23a')}`;
+  if(!done){const e=EV[c.i];html+=`<div class="card task"><h3>${e.t}</h3><p>${e.d}</p>${e.ops.map(([k,t])=>`<button class="crb" data-k="${k}" style="display:block;width:100%;text-align:left;margin:6px 0">${t}</button>`).join('')}</div>`;
+    if(c.i>0){const[pk]=[c.pick.at(-1)];const pe=EV[c.i-1],po=pe.ops.find(o=>o[0]===pk);html+=`<div class="card"><p class="mute">上一個事件你選了：${po[1]}</p><p>${po[4]}</p></div>`}}
+  else{const lv=c.t>=70?'危機已經升高到可能失控。':c.t>=40?'緊張程度偏高，雙方關係受損。':'你成功把緊張程度控制在較低的水準。';
+    const lr=c.l>=50?'你的部分行動，很可能被認定違反第74條第3項、第83條第3項，甚至構成武力威脅。':c.l>=20?'有些行動存在法律爭議。':'你的行動大致在國際法允許的範圍內。';
+    html+=`<div class="card"><h3>結果</h3><p>${lv}${lr}</p></div>
+    <div class="card"><p><b>你的四個決定</b></p>${EV.map((e,k)=>{const o=e.ops.find(o=>o[0]===c.pick[k]);return `<p><b>${e.t.replace(/：.*/,'')}</b>：${o[1]}<br><span class="mute">${o[4]}</span></p>`}).join('')}</div>
+    <details open><summary>討論</summary><p>1. 哪一個決定對緊張程度影響最大？當時你為什麼這樣選？</p><p>2. 國內壓力（例如事件 3 的漁民團體）怎麼影響你的選擇？這正是下一個練習「兩層賽局」要處理的問題。</p><p>3. 法律風險低的選擇，政治上一定可行嗎？</p></details>
+    <div class="seg"><button id="crR">重新開始</button></div>`}
+  html+=`<p class="mute">本模擬的數值是教學用的示意，不是對真實事件的預測；各選項的說明對照判例與國家實踐單元。</p>`+pager('前往回合制談判');
+  P.innerHTML=html;
+  document.querySelectorAll('.crb').forEach(b=>b.onclick=()=>{const o=EV[c.i].ops.find(o=>o[0]===b.dataset.k);c.pick.push(o[0]);c.t=clamp(c.t+o[2]);c.l=clamp(c.l+o[3]);c.i++;UNITS[unit].build();if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1);draw()});
+  if($('#crR'))$('#crR').onclick=()=>{st.cr=null;UNITS[unit].build();if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1);draw()};
+}},
+{tab:'8 臨時安排',t:'臨時安排',build(){
+  load(ISLS);GEQ=null;G=null;$('#mapNote').textContent='示意海圖，國名與地形皆為虛構。紫色是取決於小島效力的爭議海域。';
+  const GF=fill(k=>gEff(k,'full')),GN=fill(k=>gEff(k,'none'));const disp=k=>!Number.isNaN(GF[k])&&!Number.isNaN(GN[k])&&(GF[k]>0)!==(GN[k]>0);
+  view={res:true,before:()=>cells(k=>pre.land[k]?null:disp(k)?'rgba(140,80,190,.45)':GF[k]>0?CB:CA)};
+  legend([[CA,'甲國主張可確定的海域'],[CB,'乙國主張可確定的海域'],['rgba(140,80,190,.45)','爭議海域'],['rgba(30,30,30,.12)','資源']]);
+  const c=st.ws=st.ws||{};
+  const F=[
+   ['scope','1. 適用範圍',[['oil','只包括油氣田'],['all','整個爭議海域']]],
+   ['inst','2. 管理方式',[['auth','設立常設聯合管理機構，統一發包'],['comm','各自授權業者，聯合委員會只負責協調']]],
+   ['share','3. 油氣收益',[['half','兩國各半'],['line','依某條暫定界線的比例'],['none','不規定']]],
+   ['fish','4. 漁業',[['joint','劃設共同漁區，由漁業委員會訂定作業規則'],['own','各管各的，不另規定']]],
+   ['enf','5. 執法管轄',[['flag','在共同區域內，各自只管本國船舶'],['none','不規定']]],
+   ['term','6. 期限',[['fixed','定期（例如 30 年），期滿前協商延長；終止需提前通知'],['none','不規定期限']]],
+   ['wp','7. 「不影響雙方立場」條款',[['yes','有：本安排不影響雙方的主權、主張與最後劃界'],['no','沒有']]],
+   ['ds','8. 爭端解決',[['ladder','協商，不成再調解或仲裁'],['talk','只靠協商']]]];
+  const all=F.every(f=>c[f[0]]);
+  const FB={
+   scope:{oil:['ok','範圍小、容易談成，像中日原則共識的「第一步」；但漁業等其他問題仍需另外處理。'],all:['ok','範圍完整，像馬泰共同開發區；但談判難度較高。']},
+   inst:{auth:['good','常設機構是馬泰共同開發區成功的關鍵之一。'],comm:['warn','日韓共同開發區由業者共同作業、委員會協調，結果近 50 年幾乎沒有開發成果；1986 年日方停止開發後就停擺。']},
+   share:{half:['good','各半最容易被雙方接受（馬泰共同開發區）。'],line:['warn','依某條界線分配，等於提前承認那條線，可能違反「不妨害最後劃界」的精神。'],none:['warn','沒有分配規則，開發一開始就會產生爭執。']},
+   fish:{joint:['good','台日漁業協議、挪俄灰色區域協定都以漁業安排處理最常發生的事件。'],own:['warn','漁業是最容易引發扣押事件的領域（回想危機模擬的事件 3）。']},
+   enf:{flag:['good','台日漁業協議在適用海域內排除對方法令對己方漁民的適用，大幅減少扣押事件。'],none:['warn','沒有執法規則，共同區域反而可能成為衝突熱點。']},
+   term:{fixed:['good','定期又可延長，雙方都有退場的可預期性。'],none:['warn','沒有期限看似穩定，但也沒有檢討機制。對照日韓協定：50 年期滿後任一方可提前三年通知終止，期限的設計會影響雙方的談判籌碼。']},
+   wp:{yes:['good','第74條、第83條第3項明定臨時安排「不妨害最後界限的劃定」；中日原則共識也強調不損害雙方法律立場。'],no:['bad','沒有這個條款，雙方都會擔心簽了就等於讓步，很難談成。']},
+   ds:{ladder:['good','有調解或仲裁作為後盾，協商比較不會無限期拖延（對照東帝汶／澳洲強制調解）。'],talk:['warn','只靠協商，一旦僵持就沒有出口。']}};
+  const score=all?F.reduce((n,f)=>n+(FB[f[0]][c[f[0]]][0]==='good'?2:FB[f[0]][c[f[0]]][0]==='ok'?1:FB[f[0]][c[f[0]]][0]==='bad'?-2:0),0):0;
+  let html=`<p class="kicker">${akick('8 臨時安排')}：臨時安排</p><h2>設計一份劃界前的臨時安排</h2>
+  <p>甲乙兩國還沒劃界，爭議海域裡有油氣田和漁場。依第74條、第83條第3項，雙方應盡一切努力作出實際性的臨時安排。請從八個面向設計你的方案。</p>`+
+  F.map(([id,t,ops])=>`<div class="card"><p><b>${t}</b></p><div class="seg wsg" data-id="${id}" style="flex-wrap:wrap">${ops.map(([k,l])=>`<button data-k="${k}" aria-pressed="${c[id]===k}" style="text-align:left">${l}</button>`).join('')}</div>${c[id]?`<p class="${FB[id][c[id]][0]==='good'?'good':FB[id][c[id]][0]==='ok'?'':'warn'}" style="margin-top:6px">${FB[id][c[id]][1]}</p>`:''}</div>`).join('');
+  if(all){const lab=(id)=>F.find(f=>f[0]===id)[2].find(o=>o[0]===c[id])[1];
+    html+=`<div class="card"><h3>穩定度評估：${score} / 16</h3><p>${score>=12?'這份安排結構完整，類似馬泰共同開發區與台日漁業協議的組合。':score>=6?'大致可行，但有幾個地方可能讓安排停擺或引發事件。':'這份安排很難維持，請參考上面的提醒調整。'}</p></div>
+    <div class="card"><h3>你的協議草案</h3>${F.map(([id,t])=>`<p><b>${t.replace(/^\\d+\\. /,'')}</b>：${lab(id)}</p>`).join('')}<div class="seg"><button id="wsCopy">複製草案</button></div><p class="mute" id="wsMsg"></p></div>
+    <details open><summary>討論</summary><p>1. 你的方案最可能在哪一項卡住談判？</p><p>2. 如果對方堅持「依界線比例分配收益」，你怎麼回應？</p><p>3. 把這份草案帶進回合制談判：共同開發區會讓你們更容易達成協議嗎？</p></details>`}
+  else html+=`<p class="mute">八項都選完後，會顯示穩定度評估與協議草案。</p>`;
+  html+=`<div class="seg"><button id="wsR">重新設計</button></div><p class="mute">穩定度分數是教學用的示意，不是學術上的量表。</p>`+pager();
+  P.innerHTML=html;const rewire=()=>{if($('#prev'))$('#prev').onclick=()=>go(unit-1);if($('#next'))$('#next').onclick=()=>go(unit+1)};
+  document.querySelectorAll('.wsg button').forEach(b=>b.onclick=()=>{c[b.parentElement.dataset.id]=b.dataset.k;const sy=P.scrollTop;UNITS[unit].build();P.scrollTop=sy;rewire();draw()});
+  $('#wsR').onclick=()=>{st.ws={};UNITS[unit].build();rewire();draw()};
+  if($('#wsCopy'))$('#wsCopy').onclick=async()=>{const t=F.map(([id,tt])=>`${tt}：${F.find(f=>f[0]===id)[2].find(o=>o[0]===c[id])[1]}`).join('\n');try{await navigator.clipboard.writeText(t);$('#wsMsg').textContent='已複製。'}catch(e){$('#wsMsg').textContent='無法複製，請手動選取。'}};
+}},
+quickCase({id:'pc2',tab:'9 爭端解決程序',title:'談不攏的時候：爭端解決程序選擇',scen:NOSC,kicker:'AK',who:'規則',s1:'情境',s3:'規則怎麼說',
+  note:'流程圖為教學用的簡化，實際適用要看各國的聲明、保留與個案事實。',
+  legend:s=>[],
+  draw:s=>{const box=(x,y,w,h,t,c)=>{ctx.fillStyle=c||'#fff';ctx.strokeStyle='#1b2a35';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,8);ctx.fill();ctx.stroke();t.split('\n').forEach((l,i,a)=>text(l,x,y+(i-(a.length-1)/2)*16,13,'#1b2a35'))};
+    const ar=(a,b,l)=>{pline([a,b],'#1b2a35',2);if(l)text(l,(a[0]+b[0])/2+14,(a[1]+b[1])/2,11,'#555','rgba(255,255,255,.85)')};
+    ar([450,70],[450,130],'是');ar([450,170],[450,230],'否');ar([450,270],[450,330],'否');ar([450,370],[450,440],'否');
+    ar([620,50],[740,50],'否');ar([620,150],[740,150],'是');ar([620,250],[740,250],'是');ar([620,350],[740,350],'是');ar([450,480],[450,530]);
+    box(450,50,340,40,'雙方都是《聯合國海洋法公約》締約國？');box(800,50,150,48,'只能依其他合意\n（例如國際法院）','#ecd6a8');
+    box(450,150,340,40,'另有協議排除公約程序？（第281、282條）');box(800,150,150,40,'依該協議','#ecd6a8');
+    box(450,250,340,40,'一方依第298條排除劃界爭端？');box(800,250,150,48,'強制調解\n（附件V第2節）','#ecd6a8');
+    box(450,350,340,40,'涉及未解決的陸地或島嶼主權？');box(800,350,150,48,'可能無管轄\n（混合爭端）','#ecd6a8');
+    box(450,460,340,40,'強制程序（第287條）');box(450,555,420,48,'依雙方選擇的法庭；選擇不一致或未選擇時，\n交付附件七仲裁（第287條第3、5項）','#c9d7b4')},
+  intro:`<div class="card"><p>談判陷入僵局時，國家還有哪些路？《聯合國海洋法公約》第十五部分設計了一套程序，但各國可以作出聲明、另訂協議，有些爭端也可能不在範圍內。</p>
+  <p>海圖區的流程圖是簡化的判斷順序。下一步有五個情境，請判斷走得通的路。</p></div>`,
+  qintro:'依流程圖判斷每個情境。',
+  qs:[['q1','甲乙兩國都是公約締約國，都沒有作出任何聲明，也沒有其他協議。甲國要提起劃界程序，會由誰審理？',[['a','一定是國際法院'],['b','附件七仲裁庭'],['c','沒有任何強制程序']],'b','雙方都沒有依第287條選擇法庭時，視為接受附件七仲裁（第287條第3項）。'],
+   ['q2','乙國依第298條聲明，劃界爭端不接受強制裁判。甲國還能做什麼？',[['a','什麼都不能做'],['b','請求強制調解'],['c','照樣提起附件七仲裁']],'b','東帝汶／澳洲案就是這條路：即使一方作出第298條聲明，另一方仍可請求依附件V第2節進行強制調解（須符合第298條第1項第(a)款第(i)目的條件）。'],
+   ['q3','乙國不是公約締約國，但兩國都受《波哥大公約》或其他接受國際法院管轄的文件拘束。劃界爭端可以由誰審理？',[['a','國際法院'],['b','國際海洋法法庭'],['c','附件七仲裁庭']],'a','公約的程序只適用於締約國之間。尼加拉瓜／哥倫比亞案中，哥倫比亞不是公約締約國，案件由國際法院審理，法院適用習慣國際法。'],
+   ['q4','劃界海域裡有一座島，兩國都主張是自己的領土。劃界程序會遇到什麼問題？',[['a','完全沒有問題'],['b','法庭可能沒有管轄權，因為公約的程序不處理陸地主權'],['c','法庭一定會先判主權']],'b','這是所謂的「混合爭端」。模里西斯／馬爾地夫案中，特別分庭是依諮詢意見與大會決議，認定模里西斯可被視為沿海國，才繼續劃界。'],
+   ['q5','兩國簽了一份協議，約定爭端只能以雙邊協商解決，並排除其他程序。結果會怎樣？',[['a','公約程序仍然優先'],['b','依第281條，可能排除公約的強制程序']],'b','第281條：雙方已協議以自行選擇的和平方法解決，而且協議排除其他程序時，公約的程序只在該方法無法解決時才適用。澳洲在東帝汶案中，就是以 CMATS 第4條主張排除調解（委員會沒有接受）。']],
+  ruling:`<div class="card"><p><b>重點</b>：程序選擇本身就是談判籌碼。知道「談不攏時會發生什麼」，才能判斷什麼樣的協議比交付裁判更好。這就是回合制談判開始前的「退路分析」。</p></div>`,
+  src:`<p class="mute">資料來源：《聯合國海洋法公約》第十五部分（第279至299條）與附件V、附件VII；相關判例見「判例」分類。</p>`,
+  reflect:`<details open><summary>反思問題</summary><p>1. 為什麼許多國家會作出第298條聲明？這對劃界談判有什麼影響？</p><p>2. 強制調解沒有拘束力，為什麼仍可能促成協議？</p></details>`})
+];
+function akick(tab){const j=TABS.indexOf(tab),c=catOf(j),all=TABS.filter((x,k)=>catOf(k)===c);return `協議與談判 ${all.indexOf(tab)+1} / ${all.length}`}
+function head(n,t){return n===6?`<p class="kicker">${akick('6 協議與共同開發')}</p><h2>${t}</h2>`:`<p class="kicker">概念篇 ${n} / 5</p><h2>${t}</h2>`}
+function pager(nextText){return `<div class="pager"><button id="prev" ${unit===0?'disabled':''}>← 上一單元</button><button class="primary" id="next">${nextText||'下一單元 →'}</button></div>`}
+
+/* ---------- game ---------- */
+const OBJ={A:{name:'甲國',w:{area:1,oil:1,fish:3},note:'沿岸漁民仰賴這片漁場，漁場最重要（×3）。'},B:{name:'乙國',w:{area:1,oil:3,fish:1},note:'國家能源仰賴進口，油氣田最重要（×3）。'}};
+const MAXR=6;let gm=null;
+function scoreOf(s,side){const w=OBJ[side].w,A=side==='A';const area=A?pct(s.a,s.b):100-pct(s.a,s.b),oil=A?pct(s.oa,s.ob):100-pct(s.oa,s.ob),fish=A?pct(s.fa,s.fb):100-pct(s.fa,s.fb);return Math.round((w.area*area+w.oil*oil+w.fish*fish)/5)}
+function gLine(k,h){const x=(k%NX)*S,y=Math.floor(k/NX)*S;return Math.max(x-xAt(h,y),TS-pre.dI[k])}
+function xAt(h,y){for(let i=0;i<h.length-1;i++){const a=h[i],b=h[i+1];if(y<=b[1]||i===h.length-2){const t=(y-a[1])/(b[1]-a[1]);return a[0]+Math.max(0,Math.min(1,t))*(b[0]-a[0])}}return h[0][0]}
+function gameStart(){load(ISLS);GEQ=fill(k=>gEff(k,'full'));const hY=[0,150,300,450,600];
+  const GN=fill(k=>gEff(k,'none'));const rnd=(a,b)=>a+Math.round(Math.random()*(b-a)/5)*5;gm={round:1,turn:'A',phase:'propose',h:hY.map(y=>[crossX(GN,y)??450,y]),jdz:false,log:[],end:null,names:{A:$('#nA')?.value||'甲國代表隊',B:$('#nB')?.value||'乙國代表隊'},two:!!$('#two')?.checked,th:{Af:rnd(45,60),Ap:rnd(40,55),Bo:rnd(45,60),Bp:rnd(35,50)},fails:0};gameRender()}
+function cost(){return 2*(gm.round-1)}
+function ratify(s){const jd=gm.jdz;const fishA=pct(s.fa,s.fb),oilB=jd?50:100-pct(s.oa,s.ob),areaA=pct(s.a,s.b),areaB=100-areaA;
+  const r=[['A','甲國漁民團體',`甲國漁場份額 ≥ ${gm.th.Af}%`,fishA>=gm.th.Af,`目前 ${fishA}%`],['A','甲國國會',`甲國海域面積 ≥ ${gm.th.Ap}%`,areaA>=gm.th.Ap,`目前 ${areaA}%`],['B','乙國石油業',`乙國油氣份額 ≥ ${gm.th.Bo}%`,oilB>=gm.th.Bo,`目前 ${oilB}%${jd?'（共同開發以 50% 計）':''}`],['B','乙國國會',`乙國海域面積 ≥ ${gm.th.Bp}%`,areaB>=gm.th.Bp,`目前 ${areaB}%`]];
+  return{rows:r,A:r.filter(x=>x[0]==='A').every(x=>x[3]),B:r.filter(x=>x[0]==='B').every(x=>x[3])}}
+function ratTable(s){const R=ratify(s);return `<div class="card"><p><b>國內批准預估（兩層賽局）</b></p>${R.rows.map(([sd,n,req,ok,now])=>`<p style="margin:4px 0"><span class="${ok?'good':'warn'}">${ok?'✓':'✗'}</span> ${n}：${req}（${now}）</p>`).join('')}<p class="mute">兩國的國內條件都滿足，協議才能生效。</p></div>`}
+function gameRender(){
+  if(!gm){load(ISLS);GEQ=fill(k=>gEff(k,'full'));G=GEQ;view={regions:true,line:true,res:true};legend([[CA,'甲國海域'],[CB,'乙國海域'],['rgba(30,30,30,.12)','資源']]);
+    P.innerHTML=`<p class="kicker">${akick('回合制談判')}：回合制談判</p><h2>兩隊輪流提案，在 ${MAXR} 回合內達成協議</h2>
+    <div class="teams"><div class="team A"><b>甲國</b>${OBJ.A.note}<input type="text" id="nA" value="甲國代表隊" aria-label="甲國隊名" style="margin-top:6px"></div><div class="team B"><b>乙國</b>${OBJ.B.note}<input type="text" id="nB" value="乙國代表隊" aria-label="乙國隊名" style="margin-top:6px"></div></div>
+    ${(()=>{const sc=stats(fill(k=>gEff(k,'half')),false);return `<div class="card"><p><b>談判前：先算退路</b>　如果談判失敗交付國際裁判，結果大約是小島半效的等距線（概念篇 5）。依各自的目標，交付裁判的得分約為：甲國 <b>${scoreOf(sc,'A')+5}</b> 分、乙國 <b>${scoreOf(sc,'B')+5}</b> 分（未扣回合分）。低於這個分數的協議，接受前要想清楚。</p><p class="mute">實際裁判結果無法事先預測，這只是估計。程序是否走得通，請參考「爭端解決程序」。</p></div>`})()}<h3>規則</h3><ol style="padding-left:20px;margin:6px 0">
+    <li>提案方拖曳珊瑚色的協議線，可勾選共同開發區，再按「提出方案」。</li>
+    <li>回應方可以：<b>接受</b>（達成協議，結束）、<b>反提案</b>（換對方回應）、或<b>交付國際裁判</b>（以裁判方法的界線結束）。</li>
+    <li>得分＝依各自目標加權的分配結果（0～100）。達成協議各加 15 分，交付裁判各加 5 分；每多一回合，雙方各扣 2 分。</li>
+    <li>${MAXR} 回合仍無協議，談判破裂：沒有界線，資源無法開發，雙方只拿 10 分。</li></ol>
+    <p class="mute">小島周圍 12 浬領海一律屬於乙國，不受協議線影響。</p>
+    <div class="card"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="two" style="width:20px;height:20px;flex:none;margin-top:3px"><span><b>加入國內批准（兩層賽局）</b><br>每國有兩個國內角色，各有最低要求（每局隨機產生）。接受的方案必須同時通過兩國的國內批准，否則不算達成協議，談判進入下一回合。</span></label>
+    <p class="mute">理論背景：Putnam 的「兩層賽局」，談判代表要同時面對國際談判（第一層）與國內批准（第二層）。Robert D. Putnam, “Diplomacy and Domestic Politics: The Logic of Two-Level Games,” <i>International Organization</i> 42(3) (1988).</p></div>
+    <div class="seg"><button class="primary" id="gs">開始談判</button><button id="back6">← 回到上一個練習</button></div>`;
+    $('#gs').onclick=gameStart;$('#back6').onclick=()=>go(UNITS.length-1);drag.hit=null;draw();return}
+  const proposing=gm.phase==='propose'&&!gm.end;
+  G=fill(k=>gLine(k,gm.h));view={regions:true,res:true,jdz:gm.jdz,handles:proposing?gm.h:null,line:!proposing};
+  if(gm.end==='court'){G=fill(k=>gEff(k,'half'));view={regions:true,line:true,res:true}}
+  if(gm.end==='fail'){G=null;view={claims:false,res:true}}
+  legend([[CA,'甲國海域'],[CB,'乙國海域'],['#ff7a59','協議線（提案時可拖曳）'],['rgba(30,30,30,.12)','資源']]);
+  const s=G?stats(G,gm.jdz&&gm.end!=='court'):null,sA=s?scoreOf(s,'A'):0,sB=s?scoreOf(s,'B'):0,tn=gm.names[gm.turn],other=gm.turn==='A'?'B':'A';
+  let html=`<p class="kicker">${akick('回合制談判')}：回合制談判　第 ${Math.min(gm.round,MAXR)} / ${MAXR} 回合</p>`;
+  if(gm.end){const bonus=gm.end==='agree'?15:gm.end==='court'?5:0,fA=gm.end==='fail'?10:sA+bonus-cost(),fB=gm.end==='fail'?10:sB+bonus-cost();
+    html+=`<h2>${gm.end==='agree'?'達成協議':gm.end==='court'?'交付國際裁判':'談判破裂'}</h2>
+    <p>${gm.end==='agree'?'兩國以協議劃定界線。':gm.end==='court'?'裁判結果以小島半效的等距線示意。實際裁判結果無法事先預測，這正是交付裁判的風險。':`${MAXR} 回合內沒有達成協議，爭議海域仍然重疊，資源無法開發。`}</p>
+    <div class="teams"><div class="team A"><b>${esc(gm.names.A)}</b><span class="score">${fA}</span> 分</div><div class="team B"><b>${esc(gm.names.B)}</b><span class="score">${fB}</span> 分</div></div>
+    ${s?bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`],['油氣田',s.oa,s.ob,`${pct(s.oa,s.ob)}% : ${100-pct(s.oa,s.ob)}%`],['漁場',s.fa,s.fb,`${pct(s.fa,s.fb)}% : ${100-pct(s.fa,s.fb)}%`]]):''}
+    <details open><summary>回顧討論</summary><p>1. 你們的最終界線，和概念篇 5 裁判方法得出的界線差多少？差異來自哪裡？</p><p>2. 什麼時候「交付裁判」比繼續談判更好？什麼時候更差？</p><p>3. 共同開發區讓談判變容易，還是變困難？</p>${gm.two?`<p>4. 本局共有 ${gm.fails} 個方案被接受卻沒有通過國內批准。國內條件讓你們的「可接受範圍」（win-set）變大還是變小？對照澳印柏斯條約、中日原則共識，國內批准怎麼影響協議的命運？</p><p>5. 談判代表可以用「國內通不過」當作籌碼嗎？</p>`:''}</details>`}
+  else if(gm.phase==='propose'){html+=`${gm.lastFail&&gm.two?`<p class="warn">上一個方案雖然被接受，但${gm.lastFail}國內沒有批准。</p>`:''}<p class="turn" style="color:var(--${gm.turn})">${esc(tn)} 提案</p><p>拖曳珊瑚色圓點調整協議線，下方會即時顯示雙方得分。</p>
+    ${bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`],['油氣田',s.oa,s.ob,`${pct(s.oa,s.ob)}% : ${100-pct(s.oa,s.ob)}%`],['漁場',s.fa,s.fb,`${pct(s.fa,s.fb)}% : ${100-pct(s.fa,s.fb)}%`]])}
+    <p>若此方案被接受：甲國 <b>${sA+15-cost()}</b> 分、乙國 <b>${sB+15-cost()}</b> 分</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="gj" ${gm.jdz?'checked':''} style="width:20px;height:20px">油氣田設為共同開發區</label>
+    ${gm.two?ratTable(s):''}<label>提案理由（會記入紀錄）<textarea id="why"></textarea></label><div class="seg"><button class="primary" id="prop">提出方案</button></div>`}
+  else{html+=`<p class="turn" style="color:var(--${other})">${esc(gm.names[other])} 回應</p><p>${esc(tn)} 提出了這條界線${gm.jdz?'，並提議把油氣田設為共同開發區':''}。</p>
+    ${bars([['海域面積',s.a,s.b,`${pct(s.a,s.b)}% : ${100-pct(s.a,s.b)}%`],['油氣田',s.oa,s.ob,`${pct(s.oa,s.ob)}% : ${100-pct(s.oa,s.ob)}%`],['漁場',s.fa,s.fb,`${pct(s.fa,s.fb)}% : ${100-pct(s.fa,s.fb)}%`]])}
+    <p>接受的話：甲國 <b>${sA+15-cost()}</b> 分、乙國 <b>${sB+15-cost()}</b> 分</p>
+    ${gm.two?ratTable(s):''}<div class="seg"><button class="primary" id="acc">接受</button><button id="ctr" ${gm.round>=MAXR?'disabled':''}>反提案</button><button id="crt">交付國際裁判</button></div>
+    ${gm.round>=MAXR?'<p class="warn">這是最後一回合。不接受也不交付裁判，談判就會破裂。</p><div class="seg"><button id="brk">拒絕（談判破裂）</button></div>':''}`}
+  html+=`<h3>談判紀錄</h3><div class="scroll"><table><thead><tr><th>回合</th><th>提案方</th><th>甲國面積</th><th>油氣(澄)</th><th>漁場(澄)</th><th>回應</th><th>理由</th></tr></thead><tbody>${gm.log.map(r=>`<tr><td>${r.回合}</td><td>${esc(r.提案方)}</td><td>${r['甲國面積%']}%</td><td>${r['油氣甲國%']}%</td><td>${r['漁場甲國%']}%</td><td>${esc(r.回應)}</td><td>${esc(r.理由)}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">尚無紀錄</td></tr>'}</tbody></table></div>
+  <div class="seg"><button id="exp" hidden>匯出紀錄 CSV</button><button id="cpy">複製紀錄</button><button id="restart">重新開始</button></div><p class="mute" id="msg"></p>`;
+  P.innerHTML=html;
+  const rec=resp=>{const s2=stats(G,gm.jdz);gm.log.push({回合:gm.round,提案方:gm.names[gm.turn],'甲國面積%':pct(s2.a,s2.b),'油氣甲國%':pct(s2.oa,s2.ob),'漁場甲國%':pct(s2.fa,s2.fb),共同開發:gm.jdz?'是':'否',回應:resp,理由:gm.why||''})};
+  if($('#gj'))$('#gj').onchange=e=>{gm.jdz=e.target.checked;gameRender()};
+  if($('#prop'))$('#prop').onclick=()=>{gm.why=$('#why').value.trim();gm.lastFail=null;gm.phase='respond';gameRender()};
+  if($('#acc'))$('#acc').onclick=()=>{if(gm.two){const R=ratify(stats(G,gm.jdz));if(!(R.A&&R.B)){const who=[!R.A?'甲國':'',!R.B?'乙國':''].filter(Boolean).join('、');rec(`接受，但${who}國內未批准`);gm.fails++;gm.lastFail=who;if(gm.round>=MAXR){gm.end='fail';gameRender();return}gm.round++;gm.turn=gm.turn==='A'?'B':'A';gm.phase='propose';gm.jdz=false;gameRender();return}}rec('接受');gm.end='agree';gameRender()};
+  if($('#ctr'))$('#ctr').onclick=()=>{rec('反提案');gm.round++;gm.turn=gm.turn==='A'?'B':'A';gm.phase='propose';gm.jdz=false;gameRender()};
+  if($('#crt'))$('#crt').onclick=()=>{rec('交付裁判');gm.end='court';gameRender()};
+  if($('#brk'))$('#brk').onclick=()=>{rec('拒絕');gm.end='fail';gameRender()};
+  $('#restart').onclick=()=>{gm=null;gameRender()};
+  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(csv().slice(1));$('#msg').textContent='已複製，可貼到試算表。'}catch(e){$('#msg').textContent='無法複製，請改用匯出。'}};
+  {const b=$('#exp');b.hidden=false;b.onclick=async()=>{if(!gm.log.length){$('#msg').textContent='還沒有紀錄。';return}const fn='權衡於界線之間_談判紀錄.csv';try{if(dl){await dl.save({filename:fn,data:csv()})}else{const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('#msg').textContent='已匯出。'}catch(e){$('#msg').textContent=e.code==='declined'?'已取消。':'匯出失敗。'}}}
+  drag.hit=proposing?(x,y)=>{let bi=-1,bd=30;gm.h.forEach(([hx,hy],i)=>{const d=Math.hypot(hx-x,hy-y);if(d<bd){bd=d;bi=i}});return bi>=0?(drag.idx=bi,true):false}:null;
+  drag.onMove=(x)=>{gm.h[drag.idx][0]=Math.max(0,Math.min(W,x));G=fill(k=>gLine(k,gm.h));view.handles=gm.h;draw()};
+  drag.onUp=()=>gameRender();
+  draw()}
+const COLS=['回合','提案方','甲國面積%','油氣甲國%','漁場甲國%','共同開發','回應','理由'];
+const csv=()=>'﻿'+[COLS.join(',')].concat(gm.log.map(r=>COLS.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+let dl=null;
+
+/* ---------- drag ---------- */
+const drag={hit:null,onMove:null,onUp:null,active:false,idx:-1};
+function toMap(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.width]}
+cv.addEventListener('pointerdown',e=>{if(!drag.hit)return;const[x,y]=toMap(e);if(drag.hit(x,y)){drag.active=true;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{const[x,y]=toMap(e);if(drag.active){drag.onMove&&drag.onMove(x,y)}else cv.style.cursor=drag.hit&&drag.hit(x,y)?'grab':'default'});
+cv.addEventListener('pointerup',()=>{if(drag.active){drag.active=false;drag.onUp&&drag.onUp()}});
+
+/* ---------- navigation ---------- */
+const YR0={'北海大陸礁層案':1969,'緬因灣案':1984,'揚馬延案':1993,'卡達／巴林案':2001,'黑海案':2009,'孟加拉／緬甸案':2012,'尼加拉瓜／哥倫比亞案':2012,'迦納／象牙海岸案':2017,'秘魯／智利案':2014,'蓋亞那／蘇利南案':2007,'索馬利亞／肯亞案':2021,'模里西斯／馬爾地夫案':2023,'東帝汶／澳洲調解':2018,'日韓共同開發區':1974,'弗瑞格氣田':1976,'馬泰共同開發區':1979,'澳印柏斯條約':1997,'中日東海原則共識':2008,'挪俄巴倫支海條約':2010,'台日漁業協議':2013};
+(()=>{const cat=t=>t.startsWith('基礎')?0:/^[1-5] /.test(t)&&!/^1\d/.test(t)?1:t.startsWith('判例')?2:t.startsWith('實踐')?3:4,nm=t=>t.replace(/^(判例|實踐)：/,'');
+  const o=UNITS.map((u,k)=>({u,k,c:cat(u.tab),y:YR0[nm(u.tab)]||0}));o.sort((p,q)=>p.c-q.c||(p.c>=2&&p.c<=3?p.y-q.y:0)||p.k-q.k);o.forEach((e,k)=>UNITS[k]=e.u)})();
+const TABS=[...UNITS.map(u=>u.tab),'回合制談判'];
+const CATS=[['基礎篇',t=>t.startsWith('基礎')],['概念篇',t=>/^[1-5] /.test(t)],['判例',t=>/^判例/.test(t)],['國家實踐',t=>/^實踐/.test(t)],['協議與談判',t=>/^([6-9]|1\d) |回合制/.test(t)]];
+const YR={'北海大陸礁層案':1969,'緬因灣案':1984,'揚馬延案':1993,'卡達／巴林案':2001,'黑海案':2009,'孟加拉／緬甸案':2012,'尼加拉瓜／哥倫比亞案':2012,'迦納／象牙海岸案':2017,'秘魯／智利案':2014,'蓋亞那／蘇利南案':2007,'索馬利亞／肯亞案':2021,'模里西斯／馬爾地夫案':2023,'東帝汶／澳洲調解':2018,'日韓共同開發區':1974,'弗瑞格氣田':1976,'馬泰共同開發區':1979,'澳印柏斯條約':1997,'中日東海原則共識':2008,'挪俄巴倫支海條約':2010,'台日漁業協議':2013};
+const short=t=>{const n=t.replace(/^判例：/,'').replace(/^實踐：/,'').replace(/^基礎 /,'').replace(/^\d+ /,'');if(YR0[n])return `${YR0[n]}　${n}`;const j=TABS.indexOf(t),c=catOf(j),pos=TABS.filter((x,k)=>catOf(k)===c&&k<=j).length;return `${pos}　${n}`};
+const catOf=j=>{const k=CATS.findIndex(([,f])=>f(TABS[j]));return k<0?0:k};
+// 單元即時回饋：填入 Google 表單「預先填入」連結，並把單元名稱欄位的值改成 {unit}
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSeMAXlDEXdomwO5ZOfwHQnl5ExHASljLBJ_WR97QqoECEeoKw/viewform?usp=pp_url&entry.345710017={unit}';
+function setFb(){const a=document.getElementById('fb');if(!a)return;if(!FEEDBACK_URL){a.style.display='none';return}const t=TABS[unit];if(!t){a.style.display='none';return}a.style.display='';const c=CATS.find(c=>c[1](t));const lab=(c?c[0]+'-':'')+short(t).replace(/\u3000/g,' ');a.href=FEEDBACK_URL.replace('{unit}',encodeURIComponent(lab))}
+function go(i){unit=i;setTimeout(setFb,0);drag.hit=null;drag.onMove=drag.onUp=null;G=GEQ=null;
+  $('#mapNote').textContent=(i<UNITS.length&&UNITS[i].tab.startsWith('判例'))?'判例單元：國名為真實國家；海岸線為示意，界點依判決座標繪製。':'示意海圖，國名與地形皆為虛構。';
+  const ci=catOf(i),idx=TABS.map((t,j)=>j).filter(j=>catOf(j)===ci);
+  $('#tabs').innerHTML=`<div class="cats" role="tablist" aria-label="分類">${CATS.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===ci}">${n}<small>${TABS.filter((t,j)=>catOf(j)===k).length}</small></button>`).join('')}</div>
+  <div class="units">${idx.map(j=>`<button data-u="${j}" aria-pressed="${j===unit}">${short(TABS[j])}</button>`).join('')}<select aria-label="選擇單元">${idx.map(j=>`<option value="${j}" ${j===unit?'selected':''}>${short(TABS[j])}</option>`).join('')}</select></div>`;
+  document.querySelectorAll('#tabs .units button').forEach(b=>b.onclick=()=>go(+b.dataset.u));
+  document.querySelectorAll('#tabs .cats button').forEach(b=>b.onclick=()=>{const k=+b.dataset.c,first=TABS.findIndex((t,j)=>catOf(j)===k);go(first)});
+  $('#tabs select').onchange=e=>go(+e.target.value);
+  if(i<UNITS.length){UNITS[i].build();if($('#prev'))$('#prev').onclick=()=>go(i-1);if($('#next')&&!UNITS[i].tab.startsWith('判例'))$('#next').onclick=()=>go(i+1)}else gameRender();
+  document.querySelector(`#tabs .units button[data-u="${i}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  draw()}
+go(0);resize();document.fonts?.ready?.then(draw);
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+}
+</script>
+</body>
+</html>
