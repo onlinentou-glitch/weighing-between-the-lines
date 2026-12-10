@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>權衡於界線之間：教師評分頁</title>
+<style>
+:root{--bg:#0b2233;--panel:#0f2c41;--line:#1f4a66;--ink:#eef4f8;--mute:#9db4c4;--acc:#ff7a59;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+.credit{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px max(3vw,16px);font-size:12.5px;color:var(--mute);background:#04141f;border-bottom:1px solid var(--line)}
+.credit b{background:var(--acc);color:#fff;padding:1px 8px;border-radius:5px;font-weight:600}
+header{padding:12px max(3vw,16px)}h1{margin:0;font-size:24px}h1 small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.wrap{padding:0 max(3vw,16px) 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:10px 0 4px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#16405c;color:var(--ink);padding:6px 12px;cursor:pointer;margin:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[aria-pressed=true]{background:var(--gold);color:#1b2a35;border-color:var(--gold);font-weight:700}
+input[type=text],textarea{background:#0a1e2d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+textarea{width:100%;min-height:70px}
+.list button{display:block;width:100%;text-align:left}
+.mute{color:var(--mute);font-size:13.5px}
+.ans{white-space:pre-wrap;background:#0a1e2d;border-radius:8px;padding:8px 10px;margin:2px 0 6px}
+canvas{width:100%;max-width:560px;height:auto;border-radius:10px;background:#d6ebf5;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.rub td{vertical-align:top}.rub td:first-child{width:130px;font-weight:600}
+</style></head><body>
+<div class="credit"><span>國立臺灣海洋大學 海洋政策碩士學位學程／海洋法律研究所</span><span>海域劃界專題研究・授課教師 楊名豪 製作</span><span>教師評分頁・版本 2026-12-06</span><b>教學實踐研究計畫審查用版本</b></div>
+<header><h1>權衡於界線之間：教師評分頁<small>載入學生答卷，依規準評分，匯出分數。所有資料只在這個瀏覽器中處理，不會上傳。</small></h1></header>
+<div class="wrap">
+<div class="card"><h2>1. 載入</h2>
+<p>評分者代號：<input type="text" id="rater" placeholder="例如 R1" style="width:120px"></p>
+<p><b>學生答卷（.json，可多選）</b>：<input type="file" id="files" accept=".json,application/json" multiple></p>
+<p class="mute">如果無法選取檔案，可以把答卷檔的內容貼在下面，再按「加入」。</p>
+<textarea id="paste" placeholder="貼上一份答卷的內容"></textarea><button id="addPaste">加入</button>
+<p><b>繼續先前的評分</b>：<input type="file" id="prog" accept=".json"> <span class="mute">（載入「儲存評分進度」下載的檔案）</span></p>
+<p id="loadMsg" class="mute"></p></div>
+
+<div class="grid">
+<div class="card list"><h2>答卷</h2><div id="list"><p class="mute">尚未載入。</p></div></div>
+<div class="card" id="view"><p class="mute">從左側選一份答卷。</p></div>
+</div>
+
+<div class="card"><h2>2. 匯出</h2>
+<button id="save">儲存評分進度</button><button class="primary" id="csv">匯出分數（CSV）</button>
+<p class="mute">CSV 每列一份答卷：學號、題本、四個面向分數、總分、能力自評、把握程度、甲國面積比，以及第 1、2 題的選項。前後測可分別匯出，或一起匯出後依「題本」欄分開。</p></div>
+
+<div class="card"><h2>3. 評分者間一致性</h2>
+<p>載入兩位評分者各自匯出的 CSV，依學號與題本配對，計算每個面向的完全一致率、相差 1 分以內的比例，以及二次加權 kappa。</p>
+<p>評分者一：<input type="file" id="c1" accept=".csv"> 評分者二：<input type="file" id="c2" accept=".csv"></p>
+<div id="irr"></div></div>
+</div>
+<script>
+const GEO={A:{AX:150,BX:750,AY0:75,AY1:525,BY0:150,BY1:450,ISL:[250,300],isl:'白礁島（乙）',ic:'b'},B:{AX:150,BX:750,AY0:150,AY1:450,BY0:60,BY1:540,ISL:[650,300],isl:'東嶼（甲）',ic:'a'}};
+const NM=2.5,YS=[0,150,300,450,600];
+const DIM=['辨識關鍵事實','法律依據','判斷與調整','處理不確定性'];
+const RUB=[['找出所有影響界線的地理事實，並排除干擾項','找出主要事實，但把一項干擾項當成相關情況','只找出部分事實，或把多項干擾項當成相關情況','未能區分相關與不相關的事實'],
+['正確連結三階段方法與適當判例，並說明異同','連結正確，但未說明異同','提到方法或判例，但連結不正確或過於籠統','沒有法律依據，只憑直覺或公平感'],
+['說明調整的方向、幅度與理由，且理由能支持幅度','說明方向與理由，但幅度未交代或不一致','只說明要不要調整，沒有方向或理由','沒有形成判斷'],
+['提出對方最有力的反論，具體回應，並說明為何自己的判斷較有說服力','提出反論並回應，但回應不夠具體','只提到可能有不同看法，沒有回應','未意識到結果可能不同']];
+let S=[],cur=-1;const SC={};
+const key=r=>r.form+'|'+r.sid+'|'+r.time;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function add(rec){if(!rec||!rec.form||!GEO[rec.form])throw new Error('不是有效的答卷');if(!S.some(r=>key(r)===key(rec)))S.push(rec);S.sort((a,b)=>(a.form+a.sid).localeCompare(b.form+b.sid))}
+$('files').onchange=async e=>{let ok=0,bad=0;for(const f of e.target.files){try{add(JSON.parse(await f.text()));ok++}catch(_){bad++}}$('loadMsg').textContent=`載入 ${ok} 份${bad?`，${bad} 份無法讀取`:''}。`;list()};
+$('addPaste').onclick=()=>{try{add(JSON.parse($('paste').value));$('paste').value='';$('loadMsg').textContent='已加入。';list()}catch(_){$('loadMsg').textContent='內容不是有效的答卷。'}};
+$('prog').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());(p.sheets||[]).forEach(add);Object.assign(SC,p.scores||{});if(p.rater)$('rater').value=p.rater;$('loadMsg').textContent='已載入評分進度。';list()}catch(_){$('loadMsg').textContent='無法讀取評分進度檔。'}};
+function done(r){const s=SC[key(r)];return s&&DIM.every((_,i)=>s.d[i])}
+function list(){$('list').innerHTML=S.length?S.map((r,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${done(r)?'✓ ':''}${esc(r.form)} 卷・${esc(r.sid)} ${esc(r.name)}</button>`).join(''):'<p class="mute">尚未載入。</p>';
+ document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;list();view()})}
+function drawMap(cv,r){const g=GEO[r.form],ctx=cv.getContext('2d'),W=900,H=600;
+ const cA=y=>g.AX-12*Math.sin(y/37)-8*Math.sin(y/91),cB=y=>g.BX+10*Math.sin(y/43)+6*Math.sin(y/77);
+ ctx.fillStyle='#d6ebf5';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#cfd9b6';ctx.beginPath();ctx.moveTo(0,0);for(let y=0;y<=H;y+=5)ctx.lineTo(cA(y),y);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#ecd6a8';ctx.beginPath();ctx.moveTo(W,0);for(let y=0;y<=H;y+=5)ctx.lineTo(cB(y),y);ctx.lineTo(W,H);ctx.fill();
+ ctx.lineWidth=5;ctx.strokeStyle='#2f6690';ctx.beginPath();for(let y=g.AY0;y<=g.AY1;y+=5)ctx.lineTo(cA(y),y);ctx.stroke();
+ ctx.strokeStyle='#a0522d';ctx.beginPath();for(let y=g.BY0;y<=g.BY1;y+=5)ctx.lineTo(cB(y),y);ctx.stroke();
+ ctx.fillStyle=g.ic==='a'?'#cfd9b6':'#f3d9a4';ctx.strokeStyle=g.ic==='a'?'#2f6690':'#a0522d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.ISL[0],g.ISL[1],6,0,7);ctx.fill();ctx.stroke();
+ ctx.font='600 22px system-ui';ctx.fillStyle='#1b2a35';ctx.textAlign='center';ctx.fillText('甲國',70,300);ctx.fillText('乙國',830,300);ctx.font='600 18px system-ui';ctx.fillText(g.isl,g.ISL[0],g.ISL[1]+30);
+ const pl=(L,c,d)=>{if(!L)return;ctx.strokeStyle=c;ctx.lineWidth=3;ctx.setLineDash(d);ctx.beginPath();L.forEach(p=>ctx.lineTo(g.AX+p.x_nm_from_A_baseline*NM,p.y_nm*NM));ctx.stroke();ctx.setLineDash([])};
+ pl(r.provisional_line,'#777',[6,6]);pl(r.final_line,'#d7263d',[])}
+function view(){const r=S[cur];if(!r)return;const k=key(r),s=SC[k]=SC[k]||{d:[0,0,0,0],note:''};
+ const Q=[['第 1 題（基點：'+esc(r.q1_island_basepoint||'未選')+'）',r.q1],['第 2 題（效力：'+esc(r.q2_effect||'未選')+'）',r.q2],['第 3 題',r.q3],['第 4 題',r.q4],['第 5 題',r.q5],['第 6 題',r.q6]];
+ $('view').innerHTML=`<h2>${esc(r.form)} 卷・${esc(r.sid)} ${esc(r.name)}</h2><p class="mute">作答時間 ${esc(r.time)}；甲國面積比 ${Math.round((r.area_share_A||0)*100)}%；灰色虛線為暫定線，紅線為最後界線。</p>
+ <canvas id="mv" width="900" height="600"></canvas>${Q.map(([t,a])=>`<h3>${t}</h3><div class="ans">${esc(a)||'（未作答）'}</div>`).join('')}
+ <h3>能力自評</h3><p>${(r.self||[]).map((v,i)=>`${i+1}：${v??'–'}`).join('　')}　把握程度：${esc(r.confidence)}%</p>
+ <h2 style="margin-top:14px">評分</h2><table class="rub">${DIM.map((d,i)=>`<tr><td>${i+1}. ${d}</td><td>${[4,3,2,1].map(v=>`<button data-d="${i}" data-v="${v}" aria-pressed="${s.d[i]===v}" title="${esc(RUB[i][4-v])}">${v}</button>`).join('')}<div class="mute">${s.d[i]?esc(RUB[i][4-s.d[i]]):'滑過按鈕可看各等級說明'}</div></td></tr>`).join('')}</table>
+ <p>總分：<b>${s.d.reduce((a,b)=>a+b,0)}</b> / 16</p><p>評分備註</p><textarea id="note">${esc(s.note)}</textarea>
+ <p><button id="prevS">← 上一份</button><button id="nextS">下一份 →</button></p>`;
+ drawMap($('mv'),r);
+ document.querySelectorAll('#view button[data-d]').forEach(b=>b.onclick=()=>{s.d[+b.dataset.d]=+b.dataset.v;persist();view();list()});
+ $('note').oninput=e=>{s.note=e.target.value;persist()};
+ $('prevS').onclick=()=>{if(cur>0){cur--;list();view()}};$('nextS').onclick=()=>{if(cur<S.length-1){cur++;list();view()}}}
+function persist(){try{localStorage.setItem('jxzj-grade',JSON.stringify({rater:$('rater').value,sheets:S,scores:SC}))}catch(_){}}
+try{const p=JSON.parse(localStorage.getItem('jxzj-grade')||'null');if(p){(p.sheets||[]).forEach(add);Object.assign(SC,p.scores||{});$('rater').value=p.rater||'';$('loadMsg').textContent='已自動恢復上次的評分進度。';list()}}catch(_){}
+$('rater').oninput=persist;
+let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DL=d).catch(()=>{});
+function save(fn,data,type){if(DL)return DL.save({filename:fn,data}).catch(()=>alert('下載沒有完成，請再試一次。'));const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+const rater=()=>$('rater').value.trim()||'R';
+$('save').onclick=()=>save(`評分進度_${rater()}.json`,JSON.stringify({rater:$('rater').value,sheets:S,scores:SC}),'application/json');
+const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('csv').onclick=()=>{const head=['rater','sid','name','form','time',...DIM.map((d,i)=>'d'+(i+1)),'total','self1','self2','self3','self4','self5','confidence','area_share_A','q1_basepoint','q2_effect','note'];
+ const rows=S.map(r=>{const s=SC[key(r)]||{d:[0,0,0,0],note:''};return[rater(),r.sid,r.name,r.form,r.time,...s.d.map(v=>v||''),s.d.every(v=>v)?s.d.reduce((a,b)=>a+b,0):'',...[0,1,2,3,4].map(i=>(r.self||[])[i]??''),r.confidence,r.area_share_A,r.q1_island_basepoint,r.q2_effect,s.note]});
+ save(`分數_${rater()}.csv`,'﻿'+[head,...rows].map(x=>x.map(q).join(',')).join('\n'),'text/csv')};
+function parseCSV(t){t=t.replace(/^﻿/,'');const out=[];let row=[],f='',inq=false;for(let i=0;i<t.length;i++){const c=t[i];if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=c}else if(c==='"')inq=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);out.push(row)}const h=out.shift();return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}
+function wkappa(a,b){const K=4,n=a.length;if(!n)return NaN;const O=Array.from({length:K},()=>Array(K).fill(0));a.forEach((x,i)=>O[x-1][b[i]-1]++);const ra=O.map(r=>r.reduce((s,v)=>s+v,0)),cb=O[0].map((_,j)=>O.reduce((s,r)=>s+r[j],0));let no=0,ne=0;for(let i=0;i<K;i++)for(let j=0;j<K;j++){const w=((i-j)/(K-1))**2;no+=w*O[i][j];ne+=w*ra[i]*cb[j]/n}return ne?1-no/ne:NaN}
+let C1=null,C2=null;const irr=()=>{if(!C1||!C2)return;const m=new Map(C2.map(r=>[r.form+'|'+r.sid,r]));const P=C1.map(r=>[r,m.get(r.form+'|'+r.sid)]).filter(p=>p[1]);
+ const rows=DIM.map((d,i)=>{const k='d'+(i+1),pr=P.filter(([x,y])=>+x[k]&&+y[k]),a=pr.map(p=>+p[0][k]),b=pr.map(p=>+p[1][k]);const ex=a.filter((v,j)=>v===b[j]).length,adj=a.filter((v,j)=>Math.abs(v-b[j])<=1).length;
+  return `<tr><td>${d}</td><td>${pr.length}</td><td>${pr.length?Math.round(ex/pr.length*100)+'%':'–'}</td><td>${pr.length?Math.round(adj/pr.length*100)+'%':'–'}</td><td>${isNaN(wkappa(a,b))?'–':wkappa(a,b).toFixed(2)}</td></tr>`});
+ $('irr').innerHTML=`<p>配對成功 ${P.length} 份。</p><table><tr><th>面向</th><th>份數</th><th>完全一致</th><th>相差 1 分以內</th><th>二次加權 kappa</th></tr>${rows.join('')}</table><p class="mute">份數很少時 kappa 不穩定，解讀時請一併參考一致率。</p>`};
+$('c1').onchange=async e=>{C1=parseCSV(await e.target.files[0].text());irr()};$('c2').onchange=async e=>{C2=parseCSV(await e.target.files[0].text());irr()};
+</script></body></html>

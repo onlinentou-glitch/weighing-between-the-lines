@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>權衡於界線之間：前測（A 卷）</title>
+<style>
+:root{--bg:#0b2233;--panel:#0f2c41;--line:#1f4a66;--ink:#eef4f8;--mute:#9db4c4;--acc:#ff7a59;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+.credit{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;padding:6px max(3vw,16px);font-size:12.5px;color:var(--mute);background:#04141f;border-bottom:1px solid var(--line)}
+.credit b{background:var(--acc);color:#fff;padding:1px 8px;border-radius:5px;font-weight:600}
+header{padding:14px max(3vw,16px)}h1{margin:0;font-size:26px}h1 small{display:block;font-size:14px;color:var(--mute);font-weight:400}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;padding:0 max(3vw,16px) 40px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px;color:var(--gold)}
+canvas{width:100%;height:auto;border-radius:12px;background:#d6ebf5;touch-action:none;display:block}
+.mute{color:var(--mute);font-size:14px}
+textarea,input[type=text]{width:100%;background:#0a1e2d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:96px;resize:vertical}
+label.opt{display:block;margin:2px 0}
+.lik{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#16405c;color:var(--ink);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}.stat b{color:var(--gold)}
+.sticky{position:sticky;top:10px}
+</style></head><body>
+<div class="credit"><span>國立臺灣海洋大學 海洋政策碩士學位學程／海洋法律研究所</span><span>海域劃界專題研究・授課教師 楊名豪 製作</span><span>前測 A 卷・版本 2026-12-06</span><b>教學實踐研究計畫審查用版本</b></div>
+<header><h1>權衡於界線之間：前測<small>海域劃界判斷測驗（A 卷）</small></h1></header>
+<main>
+<section><div class="sticky">
+<canvas id="cv" width="900" height="600"></canvas>
+<div class="card" style="margin-top:10px">
+<div class="stat"><span>甲國海域：<b id="sa">–</b></span><span>乙國海域：<b id="sb">–</b></span><span>海岸長度比（甲：乙）：<b>1.5 : 1</b></span></div>
+<p class="mute" style="margin:6px 0 0">拖動紅線上的五個圓點，畫出你認為的界線。面積只計算兩國相關海岸之間的海域（虛線範圍），供第 6 題的不成比例檢驗使用。示意海圖，國名與地形皆為虛構。</p>
+<div style="margin-top:8px"><button id="reset">界線回到起始位置</button></div>
+</div></div></section>
+<section id="form">
+<div class="card"><h2>作答說明</h2>
+<p>本測驗沒有唯一正解，評分重點是你的判斷是否有充分的事實與法律理由。作答時可以參考《聯合國海洋法公約》條文，但請獨立完成。</p>
+<p>完成後按「送出並下載答卷」，把下載的檔案上傳到教學平台。本頁不會儲存或傳送任何資料。</p>
+<p><b>姓名</b></p><input type="text" id="name"><p><b>學號</b></p><input type="text" id="sid"></div>
+
+<div class="card"><h2>情境：甲國與乙國的海域劃界</h2>
+<p>甲乙兩國海岸相向，相距約 240 浬，兩國的專屬經濟海域與大陸礁層主張重疊。兩國都是《聯合國海洋法公約》締約國，談判多年未果，同意交付仲裁。</p>
+<ol>
+<li><b>海岸長度</b>：甲國的相關海岸約 180 浬，乙國約 120 浬。</li>
+<li><b>白礁島</b>：屬乙國，面積約 0.5 平方公里。島上沒有淡水，無人定居，乙國在島上設有燈塔並定期派人維護。白礁島距甲國海岸約 40 浬，距乙國本土約 200 浬。</li>
+<li><b>傳統漁業</b>：甲國漁民數十年來在爭議海域捕魚，甲國主張劃界時應考慮漁民的生計。</li>
+<li><b>石油探勘</b>：乙國五年前在爭議海域核發了探勘許可，甲國當時只發出抗議照會，沒有其他行動。</li>
+</ol></div>
+
+<div class="card"><h3>第 1 題</h3><p>在海圖上畫出你認為的暫定等距線（之後的題目可以再調整）。你是否以白礁島作為基點？為什麼？</p>
+<label class="opt"><input type="radio" name="q1c" value="是"> 是，以白礁島作為基點</label><label class="opt"><input type="radio" name="q1c" value="否"> 否，不以白礁島作為基點</label>
+<textarea id="q1" placeholder="說明理由"></textarea>
+<p class="mute">畫好暫定線後按這裡記錄：<button id="snap">記錄暫定線</button> <span id="snapMsg"></span></p></div>
+
+<div class="card"><h3>第 2 題</h3><p>白礁島在劃界上應有多少效力？</p>
+<label class="opt"><input type="radio" name="q2c" value="全效"> 全效</label><label class="opt"><input type="radio" name="q2c" value="部分效力"> 部分效力</label><label class="opt"><input type="radio" name="q2c" value="僅 12 浬領海"> 僅 12 浬領海（包圍處理）</label><label class="opt"><input type="radio" name="q2c" value="不給效力"> 不給效力</label>
+<textarea id="q2" placeholder="說明理由，包括你如何看待白礁島的法律地位"></textarea></div>
+
+<div class="card"><h3>第 3 題</h3><p>是否需要因海岸長度的差異調整界線？如果需要，往哪個方向、調整多少？請把調整後的界線畫在海圖上。</p>
+<textarea id="q3"></textarea></div>
+
+<div class="card"><h3>第 4 題</h3><p>甲國漁民的傳統漁業，以及乙國核發的石油探勘許可，是否構成劃界時應考慮的相關情況？</p>
+<textarea id="q4"></textarea></div>
+
+<div class="card"><h3>第 5 題</h3><p>乙國最有力的反論是什麼？你怎麼回應？</p>
+<textarea id="q5"></textarea></div>
+
+<div class="card"><h3>第 6 題</h3><p>用不成比例檢驗檢查你的最後界線（可參考海圖下方的面積比）。結果是否明顯失衡？</p>
+<textarea id="q6"></textarea></div>
+
+<div class="card"><h2>能力自評</h2><p class="mute">1 非常不同意，5 非常同意。</p><div id="self"></div>
+<p><b>6. 你對剛才這份答案有多少把握？</b> <span id="confV">50</span>%</p><input type="range" id="conf" min="0" max="100" step="5" value="50" style="width:100%"></div>
+
+<div class="card"><button class="primary" id="submit">送出並下載答卷</button><p class="mute" id="msg"></p></div>
+</section></main>
+<script>
+const FORM='A',W=900,H=600,NM=2.5; // 1 浬 = 2.5 px
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const AX=150,BX=750,AY0=75,AY1=525,BY0=150,BY1=450,ISL=[250,300];
+const YS=[0,150,300,450,600];let xs=[450,450,450,450,450],prov=null,dragI=-1;
+function coastA(y){return AX-12*Math.sin(y/37)-8*Math.sin(y/91)}
+function coastB(y){return BX+10*Math.sin(y/43)+6*Math.sin(y/77)}
+function lineX(y){for(let i=0;i<4;i++)if(y<=YS[i+1]){const t=(y-YS[i])/(YS[i+1]-YS[i]);return xs[i]+t*(xs[i+1]-xs[i])}return xs[4]}
+const Y0=Math.min(AY0,BY0),Y1=Math.max(AY1,BY1);
+function area(){let a=0,b=0;for(let y=Y0;y<Y1;y+=2){const l=lineX(y),ca=y>=AY0&&y<=AY1?coastA(y):AX-40,cb=y>=BY0&&y<=BY1?coastB(y):BX+40;a+=Math.max(0,Math.min(l,cb)-ca);b+=Math.max(0,cb-Math.max(l,ca))}return[a,b]}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#d6ebf5';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#cfd9b6';ctx.beginPath();ctx.moveTo(0,0);for(let y=0;y<=H;y+=5)ctx.lineTo(coastA(y),y);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#ecd6a8';ctx.beginPath();ctx.moveTo(W,0);for(let y=0;y<=H;y+=5)ctx.lineTo(coastB(y),y);ctx.lineTo(W,H);ctx.fill();
+ ctx.strokeStyle='#1b2a35';ctx.lineWidth=1;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(AX-30,Y0);ctx.lineTo(BX+30,Y0);ctx.moveTo(AX-30,Y1);ctx.lineTo(BX+30,Y1);ctx.stroke();ctx.setLineDash([]);
+ ctx.lineWidth=5;ctx.strokeStyle='#2f6690';ctx.beginPath();for(let y=AY0;y<=AY1;y+=5)ctx.lineTo(coastA(y),y);ctx.stroke();
+ ctx.strokeStyle='#a0522d';ctx.beginPath();for(let y=BY0;y<=BY1;y+=5)ctx.lineTo(coastB(y),y);ctx.stroke();
+ ctx.fillStyle='#f3d9a4';ctx.strokeStyle='#a0522d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ISL[0],ISL[1],5,0,7);ctx.fill();ctx.stroke();
+ const lab=(t,x,y,c)=>{ctx.font='600 14px system-ui,sans-serif';const w=ctx.measureText(t).width;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-w/2-5,y-11,w+10,22);ctx.fillStyle=c||'#1b2a35';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)};
+ lab('甲國',70,300);lab('乙國',830,300);lab('白礁島（乙）',ISL[0]+4,ISL[1]+24,'#7a3d12');
+ if(prov){ctx.strokeStyle='rgba(120,120,120,.8)';ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.beginPath();prov.forEach((x,i)=>ctx.lineTo(x,YS[i]));ctx.stroke();ctx.setLineDash([])}
+ ctx.strokeStyle='#d7263d';ctx.lineWidth=3;ctx.beginPath();xs.forEach((x,i)=>ctx.lineTo(x,YS[i]));ctx.stroke();
+ xs.forEach((x,i)=>{ctx.fillStyle='#fff';ctx.strokeStyle='#d7263d';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,Math.min(Math.max(YS[i],8),H-8),8,0,7);ctx.fill();ctx.stroke()});
+ ctx.strokeStyle='#1b2a35';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W-150,H-20);ctx.lineTo(W-150+50*NM,H-20);ctx.stroke();ctx.fillStyle='#1b2a35';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('50 浬',W-150,H-30);
+ const [a,b]=area(),t=a+b;document.getElementById('sa').textContent=(a/t*100).toFixed(0)+'%';document.getElementById('sb').textContent=(b/t*100).toFixed(0)+'%'}
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener('pointerdown',e=>{const[x,y]=pt(e);let best=-1,bd=30;xs.forEach((px,i)=>{const d=Math.hypot(px-x,Math.min(Math.max(YS[i],8),H-8)-y);if(d<bd){bd=d;best=i}});dragI=best;if(best>=0)cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(dragI<0)return;const[x]=pt(e);xs[dragI]=Math.round(Math.min(Math.max(x,AX+5),BX-5));draw()});
+cv.addEventListener('pointerup',()=>dragI=-1);
+document.getElementById('reset').onclick=()=>{xs=[450,450,450,450,450];draw()};
+document.getElementById('snap').onclick=()=>{prov=xs.slice();document.getElementById('snapMsg').textContent='已記錄（灰色虛線）。';draw()};
+const SELF=['面對劃界情境時，我能找出影響界線的關鍵地理事實。','我能把自己的判斷連結到適當的法律方法和判例。','我能說明界線為什麼要調整、往哪個方向調整。','我能預想對方的反論，並提出回應。','面對沒有標準答案的劃界問題，我有信心提出自己的判斷。'];
+document.getElementById('self').innerHTML=SELF.map((t,i)=>`<p style="margin:6px 0 0"><b>${i+1}.</b> ${t}</p><div class="lik">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="s${i}" value="${v}"> ${v}</label>`).join('')}</div>`).join('');
+const conf=document.getElementById('conf');conf.oninput=()=>document.getElementById('confV').textContent=conf.value;
+const val=id=>document.getElementById(id).value.trim(),rad=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
+document.getElementById('submit').onclick=()=>{
+ const miss=[];if(!val('name')||!val('sid'))miss.push('姓名與學號');['q1','q2','q3','q4','q5','q6'].forEach((q,i)=>{if(!val(q))miss.push('第 '+(i+1)+' 題')});if(!prov)miss.push('第 1 題的暫定線');SELF.forEach((t,i)=>{if(!rad('s'+i))miss.push('自評第 '+(i+1)+' 題')});
+ if(miss.length&&!confirm('以下尚未完成：'+miss.join('、')+'。仍要送出嗎？'))return;
+ const [a,b]=area(),toNm=v=>+(((v-AX)/NM)).toFixed(1);
+ const rec={form:FORM,time:new Date().toISOString(),name:val('name'),sid:val('sid'),
+  provisional_line:prov?prov.map((x,i)=>({y_nm:YS[i]/NM,x_nm_from_A_baseline:toNm(x)})):null,
+  final_line:xs.map((x,i)=>({y_nm:YS[i]/NM,x_nm_from_A_baseline:toNm(x)})),area_share_A:+(a/(a+b)).toFixed(3),
+  q1_island_basepoint:rad('q1c'),q1:val('q1'),q2_effect:rad('q2c'),q2:val('q2'),q3:val('q3'),q4:val('q4'),q5:val('q5'),q6:val('q6'),
+  self:SELF.map((t,i)=>+rad('s'+i)||null),confidence:+conf.value};
+ const fn=`權衡於界線之間_${FORM}卷_${rec.sid||'未填學號'}.json`,data=JSON.stringify(rec,null,2),msg=document.getElementById('msg');
+ if(DL){DL.save({filename:fn,data}).then(()=>msg.textContent='答卷已下載，請上傳到教學平台。').catch(()=>msg.textContent='下載沒有完成，請再按一次「送出並下載答卷」。');return}
+ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ msg.textContent='答卷已下載，請上傳到教學平台。如果沒有出現下載，請再按一次。'};
+let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DL=d).catch(()=>{});
+draw();
+</script></body></html>
